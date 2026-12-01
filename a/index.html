@@ -26,26 +26,54 @@ kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:3px 6
 .empty{border:1px dashed #343a44;border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:14px}.empty strong{display:block;color:var(--text);margin-bottom:5px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:520px){main{padding-top:50px}.tag{font-size:10px}.hint kbd{display:none}.searchline{padding:0 12px}input{padding:16px 0}}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;align-items:start}
+.top,.layout,footer .wrap{width:min(1190px,calc(100% - 32px))}
+.side{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:24px 6px 24px 0}
+.side h2{font-size:22px!important}.side .sub{font-size:13px}.side .result{padding:13px}
+.btn{margin-top:12px;background:var(--accent);color:#111;border:0;padding:10px 14px;border-radius:8px;font:800 13px Inter,Arial,sans-serif;cursor:pointer}
+summary{margin-top:10px;font-size:12px;color:var(--muted);cursor:pointer}
+pre{font-size:11px;line-height:1.45;overflow:auto;max-height:240px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}main{order:-1}.side{position:static;max-height:none;overflow:visible}}
+@media(min-width:861px){.side .eyebrow,.side h2,.side .sub,.side .meta,.side article p{display:none}.side{padding-top:14px}.side>div{gap:7px!important}.side>article{margin-bottom:7px!important}.side .result{padding:9px 13px}.side .btn,.side article a{margin-top:6px;padding:7px 12px!important}.side summary{margin-top:5px}.side>p{margin:8px 0 0!important}}
 </style>
 </head>
 <body>
 <header class="top wrap"><a class="logo" href="/">KUK<span>ANDRIO</span> <span style="color:#f4f6f8">/ A</span></a><span class="tag">ПОИСК ОТВЕТОВ</span></header>
-<main class="wrap">
-  <div class="eyebrow">Быстрый поиск</div>
-  <h1>Найди вопрос.<br><span style="color:var(--accent)">Узнай ответ.</span></h1>
-  <p class="sub">Начни вводить вопрос — подходящие формулировки появятся сразу. Нажми на результат, чтобы открыть ответ.</p>
-  <div class="searchbox">
-    <label class="searchline" for="search">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-      <input id="search" type="search" autocomplete="off" placeholder="Введи первые слова вопроса…" autofocus>
-      <kbd>ESC</kbd>
-    </label>
-    <div class="hint"><span>Поиск по началу вопроса и ключевым словам</span><span id="hintCount">Начни вводить текст</span></div>
-  </div>
-  <div class="results-head"><h2 id="resultsTitle">Все вопросы</h2><span class="count" id="count"></span></div>
-  <div class="results" id="results" aria-live="polite"></div>
-</main>
-<section class="wrap" style="padding:34px 0 42px;border-top:1px solid var(--line);margin-top:48px">
+<div class="layout wrap">
+<aside class="side" aria-label="Инструменты">
+  <article class="result" style="cursor:default;margin-bottom:22px">
+    <div class="q">Код для копирования блока</div>
+    <div class="meta">F12 → Console → вставь → Enter → кликни по блоку</div>
+    <button type="button" id="copyCode" class="btn">Копировать код</button>
+    <details><summary>Показать код</summary><pre id="snippet">(() =&gt; {
+  let el;
+  const over = e =&gt; {
+    if (el) el.style.outline = '';
+    el = e.target;
+    el.style.outline = '2px solid red';
+  };
+  const click = e =&gt; {
+    e.preventDefault();
+    e.stopPropagation();
+    el = e.target;
+    el.style.outline = '';
+    const text = el.innerText;
+    document.removeEventListener('mouseover', over, true);
+    document.removeEventListener('click', click, true);
+    getSelection().selectAllChildren(el);
+    const t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    console.log(ok ? 'Скопировано:\n' + text : 'Не удалось скопировать:\n' + text);
+  };
+  document.addEventListener('mouseover', over, true);
+  document.addEventListener('click', click, true);
+})();</pre></details>
+  </article>
+
   <div class="eyebrow">Полезные инструменты</div>
   <h2 style="font-size:clamp(25px,4vw,34px);letter-spacing:-1px;margin:10px 0">Расширение и бесплатные ИИ</h2>
   <p class="sub" style="margin:0 0 22px">Инструменты, которые могут пригодиться для поиска и объяснения материала.</p>
@@ -64,7 +92,24 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
     <a class="result" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><div class="q">Perplexity <span style="color:var(--accent)">↗</span></div><div class="meta">ИИ-поиск с источниками; базовые запросы могут быть доступны без регистрации, дополнительные функции ограничены.</div></a>
   </div>
   <p style="color:var(--muted);font-size:12px;margin-top:16px">Условия бесплатного доступа и входа могут меняться. Не вводи в сторонние ИИ личные данные или конфиденциальную информацию.</p>
-</section>
+</aside>
+<main>
+  <div class="eyebrow">Быстрый поиск</div>
+  <h1>Найди вопрос.<br><span style="color:var(--accent)">Узнай ответ.</span></h1>
+  <p class="sub">Начни вводить вопрос — подходящие формулировки появятся сразу. Нажми на результат, чтобы открыть ответ.</p>
+  <div class="searchbox">
+    <label class="searchline" for="search">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+      <input id="search" type="search" autocomplete="off" placeholder="Введи первые слова вопроса…" autofocus>
+      <kbd>ESC</kbd>
+    </label>
+    <div class="hint"><span>Поиск по началу вопроса и ключевым словам</span><span id="hintCount">Начни вводить текст</span></div>
+  </div>
+  <div class="results-head"><h2 id="resultsTitle">Все вопросы</h2><span class="count" id="count"></span></div>
+  <div class="results" id="results" aria-live="polite"></div>
+</main>
+</div>
+
 <footer><div class="wrap foot"><span>© <span id="year"></span> KUKANDRIO</span><span>Вопросов в базе: 212</span></div></footer>
 <script>
 /* Добавляй реальные вопросы и ответы в массив ниже. */
@@ -317,6 +362,13 @@ function render(){
 search.addEventListener('input',render);
 search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';render();search.blur()}if(e.key==='ArrowDown'){const first=results.querySelector('.result');if(first)first.scrollIntoView({block:'nearest'})}});
 document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();window.location.href='https://pl.esil.edu.kz/'}});
+document.getElementById('copyCode').addEventListener('click',async e=>{
+ const btn=e.currentTarget,text=document.getElementById('snippet').textContent;
+ let ok=true;
+ try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}
+ btn.textContent=ok?'Скопировано ✓':'Не получилось, открой код ниже';
+ setTimeout(()=>btn.textContent='Копировать код',2000);
+});
 document.getElementById('year').textContent=new Date().getFullYear();
 render();
 </script>
