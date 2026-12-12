@@ -1,0 +1,607 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>engl</title>
+<meta name="claude:search" content="Тренер разговорной речи по деловому английскому: выбираешь тему билета, страница зачитывает текст вслух, потом ты повторяешь в микрофон, и она подсвечивает совпавшие и пропущенные слова. Похоже на приложение для практики произношения и шэдоуинга. Подходит для подготовки к экзамену Business English speaking.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: topic list on the left, one practice card on the right; stacked on phones.
+   Color: ink slate neutrals, ultramarine accent, green/amber for hit/miss. */
+:root {
+  --bg: #f3f5f9; --panel: #ffffff; --ink: #172033; --muted: #5b6579; --line: #dde2ec;
+  --accent: #3b4fd8; --accent-ink: #ffffff; --accent-soft: #e6e9fb;
+  --ok: #17794a; --ok-bg: #dff3e8; --miss: #a1330f; --miss-bg: #fde7de; --now: #fff1b8;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Manrope', 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1420; --panel: #181f31; --ink: #e8ecf6; --muted: #98a2b8; --line: #2a3350;
+    --accent: #8d9cff; --accent-ink: #0f1420; --accent-soft: #232c52;
+    --ok: #6fd39f; --ok-bg: #173a2a; --miss: #ff9d78; --miss-bg: #432219; --now: #4a3f12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1420; --panel: #181f31; --ink: #e8ecf6; --muted: #98a2b8; --line: #2a3350;
+  --accent: #8d9cff; --accent-ink: #0f1420; --accent-soft: #232c52;
+  --ok: #6fd39f; --ok-bg: #173a2a; --miss: #ff9d78; --miss-bg: #432219; --now: #4a3f12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--muted); max-width: 62ch; }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.side-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.side-head label { font-weight: 600; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.side-head input { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; }
+.topics { display: grid; gap: 6px; max-height: 520px; overflow-y: auto; padding-right: 2px; }
+@media (max-width: 820px) { .topics { max-height: 220px; } }
+.topic { text-align: left; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; display: grid; gap: 1px; }
+.topic:hover { border-color: var(--accent); }
+.topic[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.topic b { font-weight: 600; }
+.topic small { color: var(--muted); }
+.empty { color: var(--muted); padding: 8px 2px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+h2 { font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; text-wrap: balance; }
+.tickets { color: var(--muted); font-size: .85rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 10px 0 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.rate { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: .85rem; }
+.rate input { width: 110px; accent-color: var(--accent); }
+.text { font-size: 1.1rem; line-height: 1.75; padding: 14px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); min-height: 120px; }
+.text .s { border-radius: 4px; padding: 1px 0; }
+.text .s.now { background: var(--now); }
+.text .w { border-radius: 4px; padding: 0 2px; }
+.text .w.ok { color: var(--ok); background: var(--ok-bg); }
+.text .w.miss { color: var(--miss); background: var(--miss-bg); cursor: pointer; text-decoration: underline dotted; }
+.text .w.cur { background: var(--now); border-radius: 4px; }
+select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.text .s.sel { box-shadow: inset 0 -2px 0 var(--accent); }
+.text .s[data-i] { cursor: pointer; }
+.nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.rec[aria-pressed="true"] { background: var(--miss-bg); border-color: var(--miss); color: var(--miss); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible, .topic:focus-visible, .seg button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { margin-top: 12px; color: var(--muted); min-height: 1.5em; }
+.heard { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.heard b { color: var(--ink); font-weight: 600; }
+.score { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.score .num { font-family: var(--font-head); font-weight: 800; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.score .num.good { color: var(--ok); } .score .num.mid { color: var(--accent); } .score .num.low { color: var(--miss); }
+.manual { margin-top: 12px; display: grid; gap: 8px; }
+textarea { width: 100%; min-height: 80px; padding: 9px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 12px; }
+@media (prefers-reduced-motion: no-preference) { .text .s { transition: background .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Speaking Тренер</h1>
+    <p class="sub">Выбери тему билета. Страница зачитает текст по-английски, потом ты повторяешь в микрофон. Слова, которые она услышала, станут зелёными, пропущенные подсветятся красным. Ошибки в произношении ничего не ломают: сравнение мягкое.</p>
+  </header>
+
+  <div class="grid">
+    <aside class="panel" aria-label="Темы">
+      <div class="side-head">
+        <label for="ticket">Билет №</label>
+        <input id="ticket" type="number" min="1" max="25" inputmode="numeric" placeholder="все темы">
+      </div>
+      <div class="topics" id="topics"></div>
+    </aside>
+
+    <main class="panel" id="card" aria-live="polite">
+      <div class="card-head"><h2 id="title"></h2><span class="tickets" id="tickets"></span></div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Режим">
+          <button type="button" id="modeAll" aria-pressed="true">Весь текст</button>
+          <button type="button" id="modeSent" aria-pressed="false">По предложениям</button>
+          <button type="button" id="modeDrill" aria-pressed="false">По словам</button>
+          <button type="button" id="modeRu" aria-pressed="false">По-русски</button>
+        </div>
+        <label class="rate">Скорость <input id="rate" type="range" min="0.6" max="1.1" step="0.05" value="0.85"></label>
+        <label class="rate" id="dsizeWrap" hidden>Слов за раз <select id="dsize"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+        <span class="rate" id="remoteWrap" hidden><label><input type="checkbox" id="remote" checked> Пульт</label> <button type="button" class="btn" id="learn" style="padding:4px 10px">Привязать кнопку</button> <span id="lastkey"></span></span>
+      </div>
+      <div class="text" id="text"></div>
+      <div class="nav" id="nav" hidden>
+        <button type="button" class="btn" id="prev">Назад</button>
+        <span id="pos"></span>
+        <button type="button" class="btn" id="next">Дальше</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="listen">Послушать</button>
+        <button type="button" class="btn rec" id="rec" aria-pressed="false" disabled>Говорить</button>
+        <button type="button" class="btn" id="reset">Сбросить</button>
+        <button type="button" class="btn primary" id="dstart" hidden>Говорить</button>
+        <button type="button" class="btn" id="dnext" hidden>Дальше</button>
+      </div>
+      <div class="status" id="status">Нажми «Послушать».</div>
+      <div class="heard" id="heard" hidden></div>
+      <div class="score" id="score" hidden></div>
+      <div class="manual" id="manual" hidden>
+        <label for="typed">Микрофон страницы здесь недоступен (он работает только в Chrome или Edge на компьютере). На телефоне нажми в поле значок микрофона на клавиатуре (клавиатура должна быть английской), скажи текст вслух и нажми «Проверить».</label>
+        <textarea id="typed" placeholder="Что ты сказал(а)…"></textarea>
+        <div><button type="button" class="btn" id="check">Проверить</button></div>
+      </div>
+      <p class="hint">Нажми на красное слово, чтобы услышать, как оно звучит.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+const TOPICS = [
+ ["1, 18","Transferable Skills","Today I would like to talk about transferable skills. These are abilities that you can use in any job or industry, not only in one position. For example, communication, teamwork, problem-solving, time management and leadership are all transferable skills. They are very important today because careers change quickly, and many people work in several different fields during their lives. Employers value candidates who can learn fast and adapt to new situations. For instance, a teacher who explains ideas clearly can easily work in training or sales. To show these skills, you should give specific examples in your CV and at an interview, such as “I led a team of five people.” You can develop them through volunteering, part-time jobs, courses and projects. In conclusion, hard skills may help you get an interview, but transferable skills help you grow and even change your career."],
+ ["2, 19","Advising How to Improve an Online Profile","Nowadays an online profile is often the first impression that employers get about you, so it is important to make it professional. First of all, I would suggest using a clear, friendly photo with a plain background. Second, you should write a short headline that explains what you do, and a summary of three or four lines with your main skills and achievements. It would be a good idea to add numbers, for example “I increased sales by 20 percent.” Also, check your spelling carefully and remove any unprofessional posts or photos. Why don’t you ask colleagues for recommendations? It is useful to use the same name and photo on all networks, check your privacy settings, add new contacts and post regularly. To sum up, a good profile helps recruiters find you and shows that you are a serious professional."],
+ ["3","Japan’s Economy","Japan has one of the largest and most developed economies in the world. It is an export-oriented country, and it is famous for its high-quality products. The strongest sectors are the car industry, with companies like Toyota and Honda, electronics, such as Sony and Panasonic, robotics and precision machinery. Japan has few natural resources, so it imports oil, gas and raw materials. The success of the economy is based on technology, discipline and the idea of kaizen, which means continuous improvement. However, Japan also has serious problems. The population is ageing and shrinking, public debt is very high, and the country had long periods of low growth and falling prices, which people call the “lost decades.” Natural disasters and a weak yen are also challenges. In conclusion, Japan has strong industry and innovation, but its demographic situation is the main problem for the future."],
+ ["4, 20","The Energy Industry","The energy industry is one of the most important sectors in the world, because every business and every home needs energy. There are several sources. The first group is fossil fuels: oil, gas and coal. Then there is nuclear energy and renewable sources such as solar, wind and hydro power. Kazakhstan is a rich country in this sense: it has large reserves of oil, gas and coal, and it is the biggest producer of uranium in the world. Renewable projects, especially wind and solar, are also growing here. At the same time, the industry has problems: carbon dioxide emissions cause climate change, prices change often, and countries want energy security. Today the main trends are the switch to renewables, energy efficiency, electric cars and smart grids. In conclusion, the future of energy is a balance between reliable, affordable and clean power."],
+ ["5, 21","Dealing with Interruptions","Interruptions are a normal part of working life. They can be phone calls, emails, colleagues who come to your desk, or notifications on your phone. The problem is that after an interruption it can take up to twenty minutes to focus again. As a result, people feel stressed, make mistakes and miss deadlines. How can we deal with this? First, plan “focus time” and turn off notifications. Second, check your email at set times, not all day. Third, put on headphones or close the door when you need to concentrate. It is also important to be polite. You can say, “Can I get back to you in fifteen minutes?” or “I’m in the middle of something, could we talk at three?” We should also prioritise: urgent things first, then important ones. In conclusion, if we manage interruptions politely and clearly, we stay productive and keep good relations with colleagues."],
+ ["6, 23","Large-Scale Projects","Large-scale projects are very big plans that need a lot of money, people and time. Good examples are Expo 2017 in Astana, the Channel Tunnel between England and France, the Great Wall of China and the Burj Khalifa in Dubai. These projects usually have a big budget, many stakeholders and a high level of risk. They go through several stages: planning, funding, design, construction, monitoring and completion. To be successful, a project needs clear goals, a strong project manager, good teamwork and regular communication. Risk and budget control are also essential. The most common problems are delays, higher costs than planned and changes in the scope of work. In conclusion, large projects are difficult, but with careful planning and a good team they can bring great benefits to a city, a country and its people."],
+ ["7","Giving and Responding to Instructions","Giving instructions clearly is an important skill at work. When you give instructions, you should be short, clear and polite. Use a logical order with words like first, next, then and finally, and give one step at a time. For example, “Could you please send this report to the client? Make sure you check the numbers, and don’t forget to add the deadline.” After that, check understanding by asking, “Is that clear?” or “Do you have any questions?” When you receive instructions, listen carefully and take notes. You can repeat the main points, “So I should send it today,” and ask for clarification if needed: “Could you explain that again?” Then confirm, “Understood, no problem.” Common mistakes are speaking too fast, being vague, and not asking questions. In conclusion, clear instructions and active listening save time and prevent errors."],
+ ["8","Online Markets","Online markets are websites and apps where people buy and sell goods and services. Famous examples are Amazon, Alibaba, eBay, and in Kazakhstan, Kaspi.kz, Wildberries and OLX. They have many advantages. We can shop 24 hours a day, compare prices, read reviews and get delivery to our home. For sellers, online markets lower costs and give access to customers all over the world. However, there are disadvantages too: fraud, fake products, late delivery and problems with returns. We also cannot try or touch the product before buying, and our personal data must be protected. Today’s trends are mobile shopping, social media sales, QR payments and AI recommendations. My advice is to check the seller’s rating, read reviews and pay securely. In conclusion, online markets are growing fast and are changing the way we shop."],
+ ["9, 22","Building Consensus. Reaching Agreement","Consensus means a general agreement that everybody in a group can accept. It is important in teams because people support decisions that they helped to make. To build consensus, we usually follow several steps. First, define the problem clearly. Second, listen to everyone’s opinion. Then find common ground, discuss different options and be ready to compromise. At the end, summarise the decision and confirm it. Useful phrases are: “I see your point, but…”, “How about…?”, “Shall we meet halfway?” and “So we all agree that…” If you disagree, you can say politely, “I’m afraid I can’t agree because…” Good skills for this process are active listening, respect, flexibility and a neutral leader. The main benefit is strong team commitment and fewer conflicts. In conclusion, reaching agreement takes time, but it makes the team stronger."],
+ ["10","Innovative Product Design","Innovation means a new or improved product that solves a problem for people. Good design is not only about beauty; it is about how a product works. The design process usually starts with research of customers’ needs. Then the team brainstorms ideas, makes a prototype, tests it, improves it and finally launches it on the market. A good product should be user-friendly, functional, attractive, safe and affordable, and today it should also be sustainable, with eco-friendly materials. Examples of innovative design are the iPhone, Tesla electric cars, Dyson vacuum cleaners, foldable phones and smartwatches. New technologies such as artificial intelligence, 3D printing and virtual reality help designers work faster. The main challenges are cost, time and the risk of failure. In conclusion, successful design combines form and function and makes people’s lives easier."],
+ ["11","Product Testing and Product Review","Before a product goes on sale, companies test it. Testing checks quality, safety and performance, finds defects early and saves money. The main methods are laboratory tests, focus groups, beta testing, customer trials and quality control. After the launch, customers write product reviews. A review is feedback with a rating and a comment. A good review includes a short description, the advantages and disadvantages, the price and value for money, and a recommendation. Useful phrases are: “The main advantage is…”, “On the other hand…”, “It’s worth the money” and “I would rate it four out of five.” Reviews are very important because new buyers read them before they decide, and companies use them to improve their products. In conclusion, testing and reviews help to make products better and customers happier."],
+ ["12","Safety at Work","Safety at work is the responsibility of both the employer and the employees. The employer must provide a safe workplace, training, protective equipment and first aid. Employees must follow the rules, use equipment correctly and report any danger. There are many hazards at work: slips and falls, fire, electric shock, heavy lifting, chemicals, noise, stress and even long hours in front of a computer. To prevent accidents, companies use warning signs, keep fire exits clear, organise fire drills and provide helmets, gloves and ergonomic chairs. It is also important to take regular breaks. In an emergency, you should stay calm, call 112, leave the building and give first aid if you can. Finally, every accident must be reported. In conclusion, safety is everyone’s responsibility, and following simple rules can save lives."],
+ ["13, 24","Being Security-Conscious","Being security-conscious means paying attention to security every day. There are two main types of security. Physical security includes access cards, cameras and visitor badges. Information security protects passwords, computers and company data from phishing, viruses and leaks. Here are some simple tips. Use strong, different passwords and two-factor authentication. Do not click on suspicious links or open unknown attachments. Lock your screen when you leave your desk, and never share your passwords. Keep your software updated, use a VPN on public Wi-Fi and shred important documents. Be careful with social engineering, for example fake phone calls or emails, and always verify who is asking. If you see something suspicious, report it immediately. The consequences of a security problem can be money loss and damage to reputation. In conclusion, every employee is the first line of defence."],
+ ["14","Airline Customer Service","Airline customer service covers everything that helps passengers before, during and after a flight. It includes booking, check-in, baggage, in-flight service, refunds and loyalty programmes. Agents also deal with difficult situations such as delayed or cancelled flights, lost luggage, overbooking and passengers who need special assistance. To do this job well, you need politeness, patience, clear communication, problem-solving skills and the ability to stay calm. Useful phrases are: “How may I help you?”, “I apologise for the inconvenience”, “Let me check that for you” and “I will arrange a new flight.” Companies like Air Astana and Turkish Airlines know that good service creates loyal customers and a strong reputation. In conclusion, in the airline business, friendly and professional service is just as important as safe flights."],
+ ["15, 25","Dealing with Customer Complaints","Complaints are not always bad news, because they show us how to improve. There are five simple steps to deal with them. First, listen carefully and do not interrupt. Second, apologise and show empathy by saying, “I’m sorry to hear that” or “I understand how frustrating this is.” Third, ask questions to understand the problem fully. Fourth, offer a solution, such as a refund, a replacement or a discount, and say, “Let me see what I can do.” Finally, follow up to make sure the customer is satisfied. There are also things you should never do: do not argue, do not blame the customer and do not promise something you cannot do. If you cannot solve the problem, pass it to a manager. In conclusion, a well-handled complaint can turn an angry customer into a loyal one."],
+ ["16","Digital Communication","Digital communication includes email, messengers like WhatsApp and Telegram, video calls on Zoom or Teams, social media and cloud tools. It has many advantages: it is fast, cheap and global, it keeps a written record, and it makes remote work possible. However, there are also disadvantages. Without tone of voice and body language, misunderstandings are common. We receive too much information, there are security risks, and personal contact becomes less frequent. That is why netiquette is important. Write a clear subject line, keep a polite tone, do not write in capital letters, reply on time, be careful with “Reply All” and proofread before sending. During video calls, mute your microphone when you are not speaking. Choose the right channel: for urgent matters, call; for formal matters, write an email. In conclusion, digital tools are powerful if we use them correctly."],
+ ["17","Solutions to Communication Problems","Communication problems happen in every workplace. The most common causes are language barriers, cultural differences, noise or technical problems, unclear messages, poor listening, strong emotions, too much information and different time zones. Fortunately, there are practical solutions. First, speak simply and clearly. Second, check understanding by paraphrasing, for example, “So you mean that…?” Third, practise active listening and ask open questions. Visuals such as charts and slides can also help. After meetings, send a written summary so that everyone knows the decisions. Choose the right channel for each message, be patient and show empathy, and ask for feedback. Cultural awareness training is also useful in international teams. In conclusion, good communication is a clear message together with good listening."]
+].map(([t, title, text]) => ({
+  tickets: t.split(",").map(s => s.trim()), title, text,
+  sentences: text.split(/(?<=[.?!]["”]?)\s+(?=[A-Z“"])/)
+}));
+
+const RU_TEXT = [
+"Тудэй ай вуд лайк ту ток эбаут трансферабл скилз. Зиз а эбилитиз зэт ю кэн юз ин эни джоб о индастри, нот онли ин уан пазишн. Фо игзампл, коммьюникэйшн, тимворк, проблем-солвинг, тайм мэнэджмент энд лидэшип а ол трансферабл скилз. Зэй а вери импотант тудэй бикоз кэриэз чейндж квикли, энд мэни пипл ворк ин сэвэрал дифрент филдз дьюринг зэр лайвз. Эмплойэз вэлью кэндидэйтс ху кэн лён фаст энд эдэпт ту нью ситьюэйшнз. Фор инстанс, э тичэ ху иксплэйнз айдиэз клиэли кэн изили ворк ин трэйнинг о сэйлз. Ту шоу зиз скилз, ю шуд гив спэсифик игзампэлз ин ё си-ви энд эт эн интервью, сач эз «ай лэд э тим ов файв пипл». Ю кэн дивелоп зэм сру волонтиринг, парт-тайм джобз, корсиз энд проджектс. Ин конклюжн, хард скилз мэй хэлп ю гет эн интервью, бат трансферабл скилз хэлп ю гроу энд ивн чейндж ё кариэ.",
+"Науэдэйз эн онлайн профайл из офн зэ фёст импрэшн зэт эмплойэз гет эбаут ю, соу ит из импотант ту мэйк ит профэшнл. Фёст ов ол, ай вуд сэджест юзинг э клиэ, фрэндли фоутоу виз э плэйн бэкграунд. Сэкэнд, ю шуд райт э шот хэдлайн зэт иксплэйнз ват ю ду, энд э самэри ов сри о фо лайнз виз ё мэйн скилз энд эчивментс. Ит вуд би э гуд айдиэ ту эд намбэз, фор игзампл «ай инкрист сэйлз бай твенти пэсэнт». Олсоу, чек ё спеллинг кэфули энд римув эни анпрофэшнл поустс о фоутоуз. Вай доунт ю аск колигз фо рекомэндэйшнз? Ит из юсфул ту юз зэ сэйм нэйм энд фоутоу он ол нетворкс, чек ё прайвэси сэтингз, эд нью контактс энд поуст регьюлэли. Ту сам ап, э гуд профайл хэлпс рекрутэз файнд ю энд шоуз зэт ю а э сириэс профэшнл.",
+"Джэпэн хэз уан ов зэ ладжист энд моуст дивелопт икономиз ин зэ ворлд. Ит из эн экспорт-ориентид кантри, энд ит из фэймэс фо итс хай-квалити продактс. Зэ стронгист сэктэз а зэ кар индастри, виз кампэниз лайк Тойота энд Хонда, илектроникс, сач эз Сони энд Панасоник, роубатикс энд присижн мэшинэри. Джэпэн хэз фью нэчрал ресосиз, соу ит импортс ойл, гэс энд ро матириэлз. Зэ сэксэс ов зи икономи из бэйст он текнолоджи, дисиплин энд зи айдиэ ов кайдзен, виш минз континьюэс импрувмент. Хауэвэ, Джэпэн олсоу хэз сириэс проблемз. Зэ попьюлэйшн из эйджинг энд шринкинг, пабликк дэт из вери хай, энд зэ кантри хэд лонг пириэдз ов лоу гроус энд фоллинг прайсиз, виш пипл кол зэ «лост дэкэйдз». Нэчрал дизастэз энд э вик йен а олсоу чэлинджиз. Ин конклюжн, Джэпэн хэз стронг индастри энд иновэйшн, бат итс демографик ситьюэйшн из зэ мэйн проблем фо зэ фьючэ.",
+"Зи энэджи индастри из уан ов зэ моуст импотант сэктэз ин зэ ворлд, бикоз эври бизнис энд эври хоум нидз энэджи. Зэ а сэвэрал соусиз. Зэ фёст груп из фосил фьюэлз: ойл, гэс энд коул. Зэн зэр из ньюклиэ энэджи энд ринюэбл соусиз сач эз соула, винд энд хайдроу пауэ. Казахстан из э рич кантри ин зис сэнс: ит хэз ладж ризёвз ов ойл, гэс энд коул, энд ит из зэ бигист продьюсэ ов юрэйниэм ин зэ ворлд. Ринюэбл проджектс, испэшли винд энд соула, а олсоу гроуинг хиэ. Эт зэ сэйм тайм, зи индастри хэз проблемз: кабэн дайоксайд имишнз коз клаймит чейндж, прайсиз чейндж офн, энд кантриз вонт энэджи сикьюрити. Тудэй зэ мэйн трендз а зэ свич ту ринюэблз, энэджи эфишнси, илектрик казэ энд смат гридз. Ин конклюжн, зэ фьючэ ов энэджи из э бэлэнс битвин рилайэбл, эфодэбл энд клин пауэ.",
+"Интэрапшнз а э номл пат ов воркинг лайф. Зэй кэн би фоун колз, имэйлз, колигз ху кам ту ё деск, о ноутификэйшнз он ё фоун. Зэ проблем из зэт афтэ эн интэрапшн ит кэн тэйк ап ту твенти минитс ту фоукас эгэйн. Эз э ризалт, пипл фил стрэст, мэйк мистэйкс энд мис дэдлайнз. Хау кэн ви дил виз зис? Фёст, плэн «фоукас тайм» энд тён оф ноутификэйшнз. Сэкэнд, чек ё имэйл эт сэт таймз, нот ол дэй. Сёд, пут он хэдфоунз о клоуз зэ до вэн ю нид ту консэнтрэйт. Ит из олсоу импотант ту би полайт. Ю кэн сэй: «Кэн ай гет бэк ту ю ин фифтин минитс?» о «Айм ин зэ мидл ов самсинг, куд ви ток эт сри?» Ви шуд олсоу прайоритайз: ёджент сингз фёст, зэн импотант уанз. Ин конклюжн, иф ви мэнидж интэрапшнз полайтли энд клиэли, ви стэй продактив энд кип гуд рилэйшнз виз колигз.",
+"Лардж-скэйл проджектс а вери биг пландз зэт нид э лот ов мани, пипл энд тайм. Гуд игзампэлз а Экспоу ту сауздн энд сэвэнтин ин Астана, зэ Чэнл Танл битвин Ингленд энд Франс, зэ Грэйт Вол ов Чайна энд зэ Бурдж Халифа ин Дубай. Зиз проджектс южуали хэв э биг баджит, мэни стэйкхолдэз энд э хай левл ов риск. Зэй гоу сру сэвэрал стэйджиз: плэнинг, фандинг, дизайн, констракшн, мониторинг энд комплишн. Ту би сэксесфул, э проджект нидз клиэ гоулз, э строн проджект мэнэджэ, гуд тимворк энд регьюлэ коммьюникэйшн. Риск энд баджит контроул а олсоу исэншл. Зэ моуст коммон проблемз а дилэйз, хайэ костс зэн пландз энд чейнджиз ин зэ скоуп ов ворк. Ин конклюжн, лардж проджектс а дификалт, бат виз кэфул плэнинг энд э гуд тим зэй кэн бринг грэйт бенефитс ту э сити, э кантри энд итс пипл.",
+"Гивинг инструкшнз клиэли из эн импотант скил эт ворк. Вэн ю гив инструкшнз, ю шуд би шот, клиэ энд полайт. Юз э лождикл одэ виз вордз лайк фёст, некст, зэн энд файнэли, энд гив уан степ эт э тайм. Фор игзампл, «Куд ю плиз сэнд зис рипот ту зэ клайэнт? Мэйк шуэ ю чек зэ намбэз, энд доунт фэгет ту эд зэ дэдлайн». Афтэ зэт, чек андэстэндинг бай аскинг, «Из зэт клиэ?» о «Ду ю хэв эни квэсчнз?» Вэн ю рисив инструкшнз, лисн кэфули энд тэйк ноутс. Ю кэн рипит зэ мэйн пойнтс, «Соу ай шуд сэнд ит тудэй», энд аск фо клэрификэйшн иф нидид: «Куд ю иксплэйн зэт эгэйн?» Зэн конфём, «Анэстуд, ноу проблем». Коммон мистэйкс а спикинг ту фаст, биинг вэйг, энд нот аскинг квэсчнз. Ин конклюжн, клиэ инструкшнз энд эктив лисенинг сэйв тайм энд привент эрэз.",
+"Онлайн маркитс а вебсайтс энд эпс вэа пипл бай энд сэл гудз энд сёвисиз. Фэймэс игзампэлз а Эмэзон, Алибаба, Иби, энд ин Казахстан, Каспи.кз, Вайлдберриз энд ОЛХ. Зэй хэв мэни эдвантиджиз. Ви кэн шоп твенти-фо ауэз э дэй, кампэ прайсиз, рид ривьюз энд гет дэливэри ту аур хоум. Фо сэлэз, онлайн маркитс лоуэ костс энд гив эксэс ту кастомэз ол оувэ зэ ворлд. Хауэвэ, зэр а дисэдвантиджиз ту: фрод, фэйк продактс, лэйт дэливэри энд проблемз виз ритёнз. Ви олсоу кэннот трай о тач зэ продакт бифо байинг, энд ауэ пёсонл дэйта маст би протектид. Тудэйз трендз а моубайл шопинг, соушл мидиэ сэйлз, кью-ар пэймэнтс энд эй-ай рекомэндэйшнз. Май эдвайс из ту чек зэ сэлэз рэйтинг, рид ривьюз энд пэй сикьюэли. Ин конклюжн, онлайн маркитс а гроуинг фаст энд а чейнджинг зэ вэй ви шоп.",
+"Консэнсэс минз э дженэрал эгримент зэт эвривадди ин э груп кэн эксэпт. Ит из импотант ин тимз бикоз пипл сэпот дисижнз зэт зэй хэлпт ту мэйк. Ту билд консэнсэс, ви южуали фолоу сэвэрал степс. Фёст, дифайн зэ проблем клиэли. Сэкэнд, лисн ту эвривансиз опинион. Зэн файнд коммон граунд, дискасс дифрент опшнз энд би реди ту компромайз. Эт зи энд, самэрайз зэ дисижн энд конфём ит. Юсфул фрэйзиз а: «Ай си ё пойнт, бат…», «Хау эбаут…?», «Шэл ви мит халфвэй?» энд «Соу ви ол эгри зэт…» Иф ю дисэгри, ю кэн сэй полайтли, «Айм эфрэйд ай кант эгри бикоз…» Гуд скилз фо зис проусэс а эктив лисенинг, риспэкт, флексибилити энд э нютрал лидэ. Зэ мэйн бенефит из строн тим комитмэнт энд фьюэ конфликтс. Ин конклюжн, ричинг эгримент тэйкс тайм, бат ит мэйкс зэ тим стронгэ.",
+"Иновэйшн минз э нью о импрувд продакт зэт солвз э проблем фо пипл. Гуд дизайн из нот онли эбаут бьюти; ит из эбаут хау э продакт воркс. Зэ дизайн проусэс южуали стартс виз рисёч ов кастомэз нидз. Зэн зэ тим брэйнстомз айдиэз, мэйкс э проутотайп, тестс ит, импрувз ит энд файнэли лончиз ит он зэ маркит. Э гуд продакт шуд би юзэ-фрэндли, фанкшнл, этрактив, сэйф энд эфодэбл, энд тудэй ит шуд олсоу би састэйнэбл, виз эко-фрэндли матириэлз. Игзампэлз ов иновэйтив дизайн а зи Айфоун, Тесла илектрик казэ, Дайсон вэкьюм клинэз, фоулдэбл фоунз энд смат-вочиз. Нью текнолоджиз сач эз атифишл интэлиджнс, три-ди принтинг энд вёчуэл рилити хэлп дизайнэз ворк фастэ. Зэ мэйн чэлинджиз а кост, тайм энд зэ риск ов фэйлье. Ин конклюжн, сэксэсфул дизайн комбайнз фом энд фанкшн энд мэйкс пиплз лайвз изиэ.",
+"Бифо э продакт гоуз он сэйл, кампэниз тест ит. Тестинг чекс квалити, сэйфти энд пэфомэнс, файндз дифектс ёли энд сэйвз мани. Зэ мэйн мэзэдз а лэбратри тестс, фоукас групс, бита тестинг, кастомэ трайэлз энд квалити контроул. Афтэ зэ лонч, кастомэз райт продакт ривьюз. Э ривью из фидбэк виз э рэйтинг энд э комэнт. Э гуд ривью инклюдз э шот дискрипшн, зи эдвантиджиз энд дисэдвантиджиз, зэ прайс энд вэлью фо мани, энд э рекомэндэйшн. Юсфул фрэйзиз а: «Зэ мэйн эдвантидж из…», «Он зи азэ хэнд…», «Итс вос зэ мани» энд «Ай вуд рэйт ит фо аут ов файв». Ривьюз а вери импотант бикоз нью байэз рид зэм бифо зэй дисайд, энд кампэниз юз зэм ту импрув зэр продактс. Ин конклюжн, тестинг энд ривьюз хэлп ту мэйк продактс бетэ энд кастомэз хэпиэ.",
+"Сэйфти эт ворк из зэ риспонсибилити ов боус зи эмплойэ энд зи эмплойиз. Зи эмплойэ маст провайд э сэйф плэйсворк, трэйнинг, протектив икуипмэнт энд фёст эйд. Эмплойиз маст фолоу зэ рулз, юз икуипмэнт корректли энд рипот эни дэйнджэ. Зэр а мэни хэзэдз эт ворк: слипс энд фолз, файэ, илектрик шок, хэви лифтинг, кэмикэлз, нойз, стрэс энд ивн лонг ауэз ин франт ов э компьютэ. Ту привент эксидэнтс, кампэниз юз вонинг сайнз, кип файэ эксит клиэ, огэнайз файэ дрилз энд провайд хэлмитс, гловз энд эгономик чэаз. Ит из олсоу импотант ту тэйк регьюлэ брэйкс. Ин эн имёджнси, ю шуд стэй ком, кол уан-уан-ту, лив зэ билдинг энд гив фёст эйд иф ю кэн. Файнэли, эври эксидэнт маст би рипотид. Ин конклюжн, сэйфти из эвривансиз риспонсибилити, энд фолоуинг симпл рулз кэн сэйв лайвз.",
+"Биинг сикьюрити-кончес минз пэйинг этэншн ту сикьюрити эври дэй. Зэр а ту мэйн тайпс ов сикьюрити. Физикл сикьюрити инклюдз эксэс кадз, кэмэрэз энд визитэ бэджиз. Информэйшн сикьюрити протэктс пасвордс, компьютэз энд кампэни дэйта фром фишинг, вайрэсиз энд ликс. Хиэ а сам симпл типс. Юз стронг, дифрент пасвордс энд ту-фэктэ осэнтикэйшн. Ду нот клик он сэспишэс линкс о оупн анноун этачментс. Лок ё скрин вэн ю лив ё деск, энд невэ шэа ё пасвордс. Кип ё софтвэа апдэйтид, юз ви-пи-эн он пабликк вай-фай энд шред импотант докьюментс. Би кэфул виз соушл инжиниринг, фор игзампл фэйк фоун колз о имэйлз, энд олвэйз вэрифай ху из аскинг. Иф ю си самсинг сэспишэс, рипот ит имидиитли. Зэ консиквэнсиз ов э сикьюрити проблем кэн би мани лос энд дэмидж ту репьютэйшн. Ин конклюжн, эври эмплойи из зэ фёст лайн ов дифэнс.",
+"Эалайн кастомэ сёвис кавэз эвривинг зэт хэлпс пэсинджэз бифо, дьюринг энд афтэр э флайт. Ит инклюдз букинг, чек-ин, багидж, ин-флайт сёвис, рифандз энд лойалти проуграмз. Эйджэнтс олсоу дил виз дификалт ситьюэйшнз сач эз дилэйд о кэнсолд флайтс, лост лагидж, оувэбукинг энд пэсинджэз ху нид спэшл эсистнс. Ту ду зис джоб вэл, ю нид полайтнис, пэйшнс, клиэ коммьюникэйшн, проблем-солвинг скилз энд зи эбилити ту стэй ком. Юсфул фрэйзиз а: «Хау мэй ай хэлп ю?», «Ай эполоджайз фо зи инконвиниэнс», «Лет ми чек зэт фо ю» энд «Ай вил эрэйндж э нью флайт». Кампэниз лайк Эа Астана энд Тёкиш Эалайнз ноу зэт гуд сёвис криэйтс лойэл кастомэз энд э строн репьютэйшн. Ин конклюжн, ин зи эалайн бизнис, фрэндли энд профэшнл сёвис из джаст эз импотант эз сэйф флайтс.",
+"Комплэйнтс а нот олвэйз бэд ньюз, бикоз зэй шоу ас хау ту импрув. Зэр а файв симпл степс ту дил виз зэм. Фёст, лисн кэфули энд ду нот интэрапт. Сэкэнд, эполоджайз энд шоу эмпэси бай сэйинг, «Айм сори ту хиэ зэт» о «Ай андэстэнд хау фрастрэйтинг зис из». Сёд, аск квэсчнз ту андэстэнд зэ проблем фули. Фос, офэ э солюшн, сач эз э рифанд, э риплэйсмент о э дискаунт, энд сэй, «Лет ми си ват ай кэн ду». Файнэли, фолоу ап ту мэйк шуэ зэ кастомэ из сэтисфайд. Зэр а олсоу сингз ю шуд невэ ду: ду нот агью, ду нот блэйм зэ кастомэ энд ду нот промис самсинг ю кэннот ду. Иф ю кэннот солв зэ проблем, пас ит ту э мэнидже. Ин конклюжн, э вэл-хэндлд комплэйнт кэн тён эн энгри кастомэ инту э лойэл уан.",
+"Диджитл коммьюникэйшн инклюдз имэйл, мэсинджэз лайк Вотсап энд Телеграм, видиоу колз он Зум о Тимз, соушл мидиэ энд клауд тулз. Ит хэз мэни эдвантиджиз: ит из фаст, чип энд глоубл, ит кипс э ритн рэкод, энд ит мэйкс римоут ворк посибл. Хауэвэ, зэр а олсоу дисэдвантиджиз. Визаут тоун ов войс энд боди лэнгвидж, мисандэстэндингз а коммон. Ви рисив ту мач информэйшн, зэр а сикьюрити рискс, энд пёсонл контакт бикамз лэс фриквэнт. Зэт из вай нэтикет из импотант. Райт э клиэ сабджикт лайн, кип э полайт тоун, ду нот райт ин кэпитл лэтэз, риплай он тайм, би кэфул виз «Риплай ол» энд прувриид бифо сэндинг. Дьюринг видиоу колз, мьют ё майкрофоун вэн ю а нот спикинг. Чуз зэ райт чэнл: фо ёджэнт мэтэз, кол; фо фомл мэтэз, райт эн имэйл. Ин конклюжн, диджитл тулз а пауэфул иф ви юз зэм коректли.",
+"Коммьюникэйшн проблемз хэпн ин эври воклэйс. Зэ моуст коммон козиз а лэнгвидж бэриэз, калчрл дифрэнсиз, нойз о текникл проблемз, анклиэ мэсиджиз, пуэ лисенинг, стронг имоушнз, ту мач информэйшн энд дифрент тайм зоунз. Фочунитли, зэр а пракктикл солюшнз. Фёст, спик симпли энд клиэли. Сэкэнд, чек андэстэндинг бай пэрэфрэйзинг, фор игзампл, «Соу ю мин зэт…?» Сёд, пракктис эктив лисенинг энд аск оупн квэсчнз. Визуэлз сач эз чатс энд слайдз кэн олсоу хэлп. Афтэ митингз, сэнд э ритн самэри соу зэт эвривадди ноуз зэ дисижнз. Чуз зэ райт чэнл фо ич мэсидж, би пэйшнт энд шоу эмпэси, энд аск фо фидбэк. Калчрл эвэнис трэйнинг из олсоу юсфул ин интэнэшнл тимз. Ин конклюжн, гуд коммьюникэйшн из э клиэ мэсидж тугедэ виз гуд лисенинг."
+];
+
+TOPICS.forEach((t, i) => { t.ru = RU_TEXT[i]; t.ruSentences = RU_TEXT[i].split(/(?<=[.?!]["»”]?)\s+(?=[А-ЯЁA-Z«“"])/); });
+
+const $ = id => document.getElementById(id);
+const S = { topic: 0, mode: "all", chunk: 0, listening: false, playing: false, heard: "", partial: "", dict: undefined, lang: "en-US", gone: false };
+try { const v = parseInt(localStorage.getItem("spk-topic"), 10); if (v >= 0 && v < TOPICS.length) S.topic = v; } catch (e) {}
+
+const chunks = () => S.mode === "ru" ? TOPICS[S.topic].ruSentences : S.mode === "sent" ? TOPICS[S.topic].sentences : [TOPICS[S.topic].sentences.join(" ")];
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const setStatus = t => { $("status").textContent = t; };
+
+/* ---------- topic list ---------- */
+function renderTopics() {
+  const q = $("ticket").value.trim();
+  const box = $("topics"); box.textContent = "";
+  let n = 0;
+  TOPICS.forEach((t, i) => {
+    if (q && !t.tickets.includes(q)) return;
+    n++;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "topic";
+    if (i === S.topic) b.setAttribute("aria-current", "true");
+    const strong = document.createElement("b"); strong.textContent = t.title;
+    const small = document.createElement("small"); small.textContent = "Билеты: " + t.tickets.join(", ");
+    b.append(strong, small);
+    b.addEventListener("click", () => selectTopic(i));
+    box.append(b);
+  });
+  if (!n) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "В этом билете нет такой темы."; box.append(d); }
+}
+function selectTopic(i) {
+  stopAll(); S.topic = i; S.chunk = 0;
+  try { localStorage.setItem("spk-topic", String(i)); } catch (e) {}
+  renderTopics(); renderPractice();
+}
+
+/* ---------- practice card ---------- */
+function renderPractice() {
+  const t = TOPICS[S.topic];
+  $("title").textContent = t.title;
+  $("tickets").textContent = "Билеты: " + t.tickets.join(", ");
+  $("modeAll").setAttribute("aria-pressed", String(S.mode === "all"));
+  $("modeSent").setAttribute("aria-pressed", String(S.mode === "sent"));
+  $("modeDrill").setAttribute("aria-pressed", String(S.mode === "drill"));
+  $("modeRu").setAttribute("aria-pressed", String(S.mode === "ru"));
+  const dr = S.mode === "drill";
+  $("dsizeWrap").hidden = !dr; $("remoteWrap").hidden = !dr; $("dstart").hidden = !dr; $("listen").hidden = dr; $("dnext").hidden = true;
+  const ruMode = S.mode === "ru";
+  $("rec").hidden = dr || ruMode; $("rec").disabled = !S.dict;
+  if (!S.listening) $("rec").textContent = S.dict === null ? "Микрофон недоступен" : "Говорить";
+  $("manual").hidden = dr || ruMode || S.dict !== null;
+  const cs = chunks();
+  if (S.chunk >= cs.length) S.chunk = 0;
+  $("nav").hidden = cs.length < 2;
+  $("pos").textContent = "Предложение " + (S.chunk + 1) + " из " + cs.length;
+  $("prev").disabled = S.chunk === 0; $("next").disabled = S.chunk === cs.length - 1;
+  if (S.mode === "drill") buildDrill();
+  renderPlain();
+  S.heard = ""; S.partial = "";
+  $("heard").hidden = true; $("score").hidden = true;
+  setStatus(dr ? "Лучше в наушниках. Нажми «Говорить» или кнопку пульта: он скажет несколько слов, ты повторишь, и он пойдёт дальше. Кнопка пульта при повторении переходит к следующим словам." : ruMode ? "Он читает транскрипцию русским голосом. «Послушать» читает с выбранного предложения до конца. «Дальше», «Назад» и кнопки громкости на пульте читают по одному предложению. Нажми на предложение, чтобы услышать его." : S.mode === "sent" ? "Нажми «Послушать» или кнопку громкости на пульте: громче читает следующее предложение, тише предыдущее." : "Нажми «Послушать».");
+}
+function sentencesOfChunk() { return S.mode === "sent" ? [chunks()[S.chunk]] : TOPICS[S.topic].sentences; }
+function renderPlain(activeIdx = -1) {
+  if (S.mode === "drill") { renderDrill(); return; }
+  if (S.mode === "ru") { renderRu(); return; }
+  const box = $("text"); box.textContent = "";
+  sentencesOfChunk().forEach((s, i) => {
+    const sp = document.createElement("span"); sp.className = "s" + (i === activeIdx ? " now" : "");
+    sp.textContent = s + " "; box.append(sp);
+  });
+}
+
+/* ---------- reading aloud ---------- */
+let voice = null, ruVoice = null;
+function pickVoice() {
+  const all = speechSynthesis.getVoices();
+  const vs = all.filter(v => /^en/i.test(v.lang));
+  voice = vs.find(v => /en-US/i.test(v.lang) && /google|samantha|aria|jenny|natural/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+  const rs = all.filter(v => /^ru/i.test(v.lang));
+  ruVoice = rs.find(v => /google|milena|yuri|katya|svetlana|natural/i.test(v.name)) || rs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+function say(text, onend, onstart, lang) {
+  const u = new SpeechSynthesisUtterance(text), ru = lang === "ru-RU";
+  u.lang = ru ? "ru-RU" : "en-US"; const v = ru ? ruVoice : voice; if (v) u.voice = v; u.rate = parseFloat($("rate").value);
+  if (onend) u.onend = onend; u.onerror = onend || null; if (onstart) u.onstart = onstart;
+  speechSynthesis.speak(u);
+}
+function listen() {
+  if (S.mode === "ru") return ruListen();
+  if (!("speechSynthesis" in window)) { setStatus("Этот браузер не умеет читать вслух."); return; }
+  if (S.playing) { stopAll(); setStatus("Остановлено."); return; }
+  stopMic(true);
+  S.playing = true; $("listen").textContent = "Стоп";
+  $("heard").hidden = true; $("score").hidden = true;
+  const ss = sentencesOfChunk(); let i = 0;
+  setStatus("Слушай…");
+  const next = () => {
+    if (!S.playing) return;
+    if (i >= ss.length) { S.playing = false; $("listen").textContent = "Послушать"; renderPlain(); setStatus("Теперь твоя очередь: нажми «Говорить» и повтори."); return; }
+    const k = i++; renderPlain(k); say(ss[k], next);
+  };
+  speechSynthesis.cancel(); next();
+}
+function stopAll() {
+  if (D.on) stopDrill("");
+  S.playing = false; $("listen").textContent = "Послушать";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopMic(true);
+}
+
+/* ---------- microphone (dictation) ---------- */
+function setRecUi(on) { S.listening = on; const b = $("rec"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Стоп" : "Говорить"; }
+function toggleRec() {
+  const d = S.dict; if (!d) return;
+  if (S.listening) { finishRec(); return; }
+  if (S.playing) { S.playing = false; $("listen").textContent = "Послушать"; speechSynthesis.cancel(); }
+  S.heard = ""; S.partial = ""; renderPlain();
+  $("heard").hidden = true; $("score").hidden = true;
+  const p = d.start(S.lang ? { language: S.lang } : undefined);
+  setStatus("Включаю микрофон…");
+  p.catch(err => {
+    setRecUi(false);
+    const c = err && err.code;
+    if (c === "unavailable" && S.lang) { S.lang = undefined; setStatus("Английский для диктовки недоступен, нажми «Говорить» ещё раз (язык выберется автоматически)."); }
+    else if (c === "not_granted") setStatus("Доступ к микрофону не разрешён. Разреши его в меню Permissions страницы.");
+    else if (c === "stopped") { /* ended by user */ }
+    else if (c === "dismissed") setStatus("Вопрос закрыт без ответа. Нажми «Говорить» ещё раз.");
+    else setStatus("Микрофон не включился (" + (c || "ошибка") + "). Попробуй ещё раз.");
+  });
+}
+async function finishRec() {
+  setStatus("Дослушиваю…");
+  try { await S.dict.stop(); } catch (e) {}
+  setRecUi(false); evaluate(S.heard + " " + S.partial);
+}
+function stopMic(silent) { if (S.dict && S.listening) { S.dict.stop().catch(() => {}); setRecUi(false); } }
+function liveHeard() {
+  const h = $("heard"); h.hidden = false;
+  h.innerHTML = "<b>Слышу:</b> " + esc((S.heard + " " + S.partial).trim());
+}
+
+/* ---------- comparison ---------- */
+const NUM = { zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, fifteen:15, twenty:20, thirty:30 };
+function norm(s) {
+  return s.toLowerCase().replace(/[’‘`]/g, "'").replace(/'/g, "").replace(/[-–—/]/g, " ").replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/).filter(Boolean).map(w => (w in NUM ? String(NUM[w]) : w));
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function same(a, b) {
+  if (a === b) return true;
+  const L = Math.max(a.length, b.length);
+  if (L >= 8) return lev(a, b) <= 2;
+  if (L >= 4) return lev(a, b) <= 1;
+  return false;
+}
+function align(exp, got) {
+  const n = exp.length, m = got.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    dp[i][j] = same(exp[i - 1], got[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  const hit = new Array(n).fill(false); let i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (same(exp[i - 1], got[j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) { hit[i - 1] = true; i--; j--; }
+    else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+  }
+  return hit;
+}
+function evaluate(spoken) {
+  spoken = spoken.trim();
+  const h = $("heard"); h.hidden = false; h.innerHTML = "<b>Ты сказал(а):</b> " + (spoken ? esc(spoken) : "ничего не услышано");
+  if (!spoken) { setStatus("Ничего не услышала. Проверь микрофон и попробуй ещё раз."); return; }
+  const got = norm(spoken);
+  const text = sentencesOfChunk().join(" ");
+  const tokens = text.split(/\s+/).filter(Boolean);
+  // each display token maps to 1+ normalized words; align on normalized words
+  const exp = [], owner = [];
+  tokens.forEach((tk, idx) => norm(tk).forEach(w => { exp.push(w); owner.push(idx); }));
+  const hit = align(exp, got);
+  const tokOk = tokens.map(() => null);
+  owner.forEach((idx, k) => { tokOk[idx] = (tokOk[idx] === null ? hit[k] : (tokOk[idx] && hit[k])); });
+  const box = $("text"); box.textContent = "";
+  let total = 0, ok = 0;
+  tokens.forEach((tk, idx) => {
+    const sp = document.createElement("span"); sp.textContent = tk;
+    if (tokOk[idx] === null) sp.className = ""; else { total++; if (tokOk[idx]) { ok++; sp.className = "w ok"; } else { sp.className = "w miss"; sp.dataset.say = tk.replace(/[^A-Za-z0-9'’-]/g, ""); sp.tabIndex = 0; sp.setAttribute("role", "button"); } }
+    box.append(sp, document.createTextNode(" "));
+  });
+  const pct = total ? Math.round(ok / total * 100) : 0;
+  const cls = pct >= 85 ? "good" : pct >= 60 ? "mid" : "low";
+  const msg = pct >= 85 ? "Отлично. Можно переходить дальше." : pct >= 60 ? "Хорошо. Послушай красные слова и повтори ещё раз." : "Пока мало совпало. Включи режим «По предложениям» и повтори по одному.";
+  const sc = $("score"); sc.hidden = false; sc.innerHTML = '<span class="num ' + cls + '">' + pct + '%</span><span>Совпало ' + ok + ' из ' + total + ' слов. ' + msg + '</span>';
+  setStatus("Готово. Красные слова можно нажать, чтобы послушать.");
+}
+$("text").addEventListener("click", e => { const t = e.target.closest(".w.miss"); if (t && "speechSynthesis" in window) { speechSynthesis.cancel(); say(t.dataset.say); } });
+$("text").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("miss")) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- drill: he says a few words, you repeat them, he moves on ---------- */
+const D = { on: false, run: 0, tokens: [], groups: [], gi: 0, attempt: 0, phase: "idle", ignoreUntil: 0, timer: 0 };
+function buildDrill() {
+  clearTimeout(D.timer); D.on = false; D.phase = "idle";
+  const n = parseInt($("dsize").value, 10) || 3;
+  D.tokens = TOPICS[S.topic].text.split(/\s+/).filter(Boolean).map(t => ({ t, st: "" }));
+  D.groups = [];
+  for (let i = 0; i < D.tokens.length; i += n) D.groups.push({ from: i, to: Math.min(i + n, D.tokens.length) });
+  D.gi = 0; D.attempt = 0;
+}
+function renderDrill() {
+  const box = $("text"); box.textContent = "";
+  const g = D.on ? D.groups[D.gi] : null;
+  D.tokens.forEach((tk, i) => {
+    const sp = document.createElement("span"); sp.textContent = tk.t;
+    let c = "";
+    if (tk.st === "ok") c = "w ok";
+    else if (tk.st === "miss") { c = "w miss"; sp.dataset.say = tk.t.replace(/[^A-Za-z0-9'’-]/g, ""); sp.tabIndex = 0; sp.setAttribute("role", "button"); }
+    else if (g && i >= g.from && i < g.to) c = "w cur";
+    sp.className = c; box.append(sp, document.createTextNode(" "));
+  });
+  const cur = box.querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "nearest" });
+}
+function scoreRange(g, spoken) {
+  const exp = [], owner = [];
+  for (let i = g.from; i < g.to; i++) norm(D.tokens[i].t).forEach(w => { exp.push(w); owner.push(i); });
+  const hit = align(exp, norm(spoken));
+  const per = {}; for (let i = g.from; i < g.to; i++) per[i] = true;
+  let ok = 0; owner.forEach((i, k) => { if (hit[k]) ok++; else per[i] = false; });
+  return { ok, total: exp.length, per };
+}
+function armTimer(ms) { clearTimeout(D.timer); D.timer = setTimeout(() => drillCheck(true), ms); }
+function drillStep() {
+  if (!D.on) return;
+  if (D.gi >= D.groups.length) return drillDone();
+  const run = D.run, g = D.groups[D.gi];
+  D.phase = "bot"; $("dnext").hidden = true; renderDrill();
+  setStatus(D.attempt ? "Ещё раз. Слушай…" : "Слушай…");
+  speechSynthesis.cancel();
+  say(D.tokens.slice(g.from, g.to).map(x => x.t).join(" "), () => {
+    if (!D.on || D.run !== run || D.phase !== "bot") return;
+    D.phase = "user"; S.heard = ""; S.partial = ""; D.ignoreUntil = Date.now() + 900;
+    if (S.dict) { setStatus("Теперь ты. Повтори."); armTimer(9000); }
+    else { setStatus("Повтори вслух и нажми «Дальше»."); $("dnext").hidden = false; }
+  });
+}
+function drillText(kind, text) {
+  if (D.phase !== "user" || Date.now() < D.ignoreUntil) return;
+  if (kind === "partial") S.partial = text; else { S.heard += text; S.partial = ""; }
+  drillCheck(false); armTimer(3000);
+}
+function drillCheck(force) {
+  if (!D.on || D.phase !== "user") return;
+  const g = D.groups[D.gi], r = scoreRange(g, S.heard + " " + S.partial);
+  const pass = r.ok >= Math.max(1, Math.ceil(r.total * 0.6));
+  if (pass) finishGroup(g, r.per);
+  else if (force) { if (D.attempt >= 1) finishGroup(g, r.per); else retryGroup(); }
+}
+function retryGroup() {
+  clearTimeout(D.timer); D.phase = "wait"; D.attempt++;
+  setStatus("Не расслышала. Послушай ещё раз.");
+  const run = D.run; setTimeout(() => { if (D.run === run) drillStep(); }, 600);
+}
+function finishGroup(g, per) {
+  clearTimeout(D.timer); D.phase = "wait"; $("dnext").hidden = true;
+  const missed = Object.values(per).some(v => !v);
+  for (let i = g.from; i < g.to; i++) D.tokens[i].st = per[i] ? "ok" : "miss";
+  D.gi++; D.attempt = 0; renderDrill();
+  setStatus(missed ? "Идём дальше. Красные слова можно послушать отдельно." : "Хорошо.");
+  const run = D.run; setTimeout(() => { if (D.run === run) drillStep(); }, 600);
+}
+function stopDrill(msg) {
+  D.on = false; D.run++; clearTimeout(D.timer); D.phase = "idle";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (S.dict) S.dict.stop().catch(() => {});
+  $("dstart").textContent = "Говорить"; $("dnext").hidden = true;
+  renderDrill(); if (msg) setStatus(msg);
+}
+function drillDone() {
+  const ok = D.tokens.filter(t => t.st === "ok").length, total = D.tokens.length;
+  stopDrill("Тема пройдена.");
+  const pct = Math.round(ok / total * 100), cls = pct >= 85 ? "good" : pct >= 60 ? "mid" : "low";
+  const sc = $("score"); sc.hidden = false;
+  sc.innerHTML = '<span class="num ' + cls + '">' + pct + '%</span><span>Повторено верно ' + ok + ' из ' + total + ' слов. Красные слова можно нажать и послушать.</span>';
+}
+
+/* ---------- presenter remote (clicker) ---------- */
+const REMOTE_KEYS = new Set(["PageDown", "PageUp", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Enter", " ", "b", "B", ".", "F5"]);
+let remoteKey = null, learning = false;
+try { remoteKey = localStorage.getItem("spk-remote-key") || null; } catch (e) {}
+const keyName = k => k === " " ? "Space" : k;
+function showKey() { $("lastkey").textContent = remoteKey ? "Кнопка: " + keyName(remoteKey) : "Любая кнопка пульта"; }
+showKey();
+$("learn").addEventListener("click", () => {
+  if (learning || remoteKey) { learning = false; remoteKey = null; try { localStorage.removeItem("spk-remote-key"); } catch (e) {} showKey(); $("learn").blur(); setStatus("Привязка снята: работает любая кнопка пульта."); return; }
+  learning = true; $("learn").blur(); setStatus("Нажми нужную кнопку на пульте…");
+});
+function remotePress() {
+  if (!D.on) { drillToggle(); return; }
+  if (D.phase !== "user") return;
+  const g = D.groups[D.gi], heard = (S.heard + " " + S.partial).trim();
+  const all = {}; for (let i = g.from; i < g.to; i++) all[i] = true;
+  finishGroup(g, heard ? scoreRange(g, heard).per : all);
+}
+document.addEventListener("keydown", e => {
+  if (learning) { e.preventDefault(); learning = false; remoteKey = e.key; try { localStorage.setItem("spk-remote-key", e.key); } catch (x) {} showKey(); setStatus("Кнопка привязана: " + keyName(e.key) + ". Теперь только она запускает следующие слова."); return; }
+  if ((S.mode === "sent" || S.mode === "ru") && (VOL_UP.includes(e.key) || VOL_DOWN.includes(e.key))) {
+    e.preventDefault(); if (!e.repeat) sentenceStep(VOL_UP.includes(e.key) ? 1 : -1); return;
+  }
+  if (S.mode !== "drill" || !$("remote").checked) return;
+  if (!REMOTE_KEYS.has(e.key) && e.key !== remoteKey) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (!D.on && tag === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;
+  e.preventDefault();
+  if (e.repeat || (remoteKey && e.key !== remoteKey)) return;
+  $("lastkey").textContent = "Нажата: " + keyName(e.key);
+  remotePress();
+});
+document.addEventListener("keyup", e => { if (S.mode === "drill" && D.on && e.key === " ") e.preventDefault(); });
+
+/* ---------- volume buttons on the remote: next / previous sentence ---------- */
+const VOL_UP = ["AudioVolumeUp", "VolumeUp"], VOL_DOWN = ["AudioVolumeDown", "VolumeDown"];
+function sentenceStep(delta) {
+  if (S.mode === "ru") { ruStep(delta); return; }
+  const last = chunks().length - 1, to = Math.min(last, Math.max(0, S.chunk + delta));
+  if (to === S.chunk) { setStatus(delta > 0 ? "Это последнее предложение." : "Это первое предложение."); return; }
+  stopAll(); S.chunk = to; renderPractice(); listen();
+}
+
+/* ---------- Russian tab: the transcription read in a Russian voice ---------- */
+function renderRu(active = -1) {
+  const box = $("text"); box.textContent = "";
+  TOPICS[S.topic].ruSentences.forEach((t, i) => {
+    const sp = document.createElement("span");
+    sp.className = "s" + (i === active ? " now" : i === S.chunk ? " sel" : "");
+    sp.dataset.i = String(i); sp.textContent = t + " "; box.append(sp);
+  });
+}
+function ruMark(k) {
+  S.chunk = k; const n = chunks().length;
+  $("pos").textContent = "Предложение " + (k + 1) + " из " + n;
+  $("prev").disabled = k === 0; $("next").disabled = k === n - 1; renderRu(k);
+}
+function ruSay(i, toEnd) {
+  if (!("speechSynthesis" in window)) { setStatus("Этот браузер не умеет читать вслух."); return; }
+  const ss = TOPICS[S.topic].ruSentences;
+  stopAll(); S.playing = true; $("listen").textContent = "Стоп";
+  setStatus(ruVoice ? "Слушай…" : "Русский голос не найден, читает голосом по умолчанию. Слушай…");
+  let k = i;
+  const next = () => {
+    if (!S.playing) return;
+    if (k >= ss.length || (k > i && !toEnd)) { S.playing = false; $("listen").textContent = "Послушать"; renderRu(); setStatus("Готово. Теперь повтори вслух сам(а)."); return; }
+    const j = k++; ruMark(j); say(ss[j], next, null, "ru-RU");
+  };
+  next();
+}
+function ruListen() {
+  if (S.playing) { stopAll(); setStatus("Остановлено."); renderRu(); return; }
+  ruSay(S.chunk, true);
+}
+function ruStep(delta) {
+  const last = chunks().length - 1, to = Math.min(last, Math.max(0, S.chunk + delta));
+  if (to === S.chunk) { setStatus(delta > 0 ? "Это последнее предложение." : "Это первое предложение."); return; }
+  ruSay(to, false);
+}
+
+/* ---------- wiring ---------- */
+$("listen").addEventListener("click", listen);
+$("rec").addEventListener("click", toggleRec);
+$("reset").addEventListener("click", () => { stopAll(); renderPractice(); });
+$("modeAll").addEventListener("click", () => { stopAll(); S.mode = "all"; S.chunk = 0; renderPractice(); });
+$("modeSent").addEventListener("click", () => { stopAll(); S.mode = "sent"; S.chunk = 0; renderPractice(); });
+$("modeDrill").addEventListener("click", () => { stopAll(); S.mode = "drill"; S.chunk = 0; renderPractice(); });
+$("modeRu").addEventListener("click", () => { stopAll(); S.mode = "ru"; S.chunk = 0; renderPractice(); });
+$("text").addEventListener("click", e => { if (S.mode !== "ru") return; const sp = e.target.closest(".s"); if (sp && sp.dataset.i !== undefined) ruSay(parseInt(sp.dataset.i, 10), false); });
+$("dsize").addEventListener("change", () => { stopAll(); renderPractice(); });
+$("dnext").addEventListener("click", () => { if (D.on && D.phase === "user") { const g = D.groups[D.gi], per = {}; for (let i = g.from; i < g.to; i++) per[i] = true; finishGroup(g, per); } });
+function drillToggle() {
+  if (D.on) { stopDrill("Остановлено."); return; }
+  if (!("speechSynthesis" in window)) { setStatus("Этот браузер не умеет читать вслух."); return; }
+  stopAll(); buildDrill(); D.on = true; D.run++;
+  const run = D.run;
+  $("dstart").textContent = "Стоп"; $("score").hidden = true; $("heard").hidden = true; renderDrill();
+  if (S.dict) {
+    setStatus("Включаю микрофон…");
+    S.dict.start(S.lang ? { language: S.lang } : undefined).then(() => { if (D.on && D.run === run) drillStep(); }).catch(err => {
+      const c = err && err.code; stopDrill("");
+      if (c === "unavailable" && S.lang) { S.lang = undefined; setStatus("Английский для диктовки недоступен, нажми «Говорить» ещё раз."); }
+      else if (c === "not_granted") setStatus("Доступ к микрофону не разрешён. Разреши его в меню Permissions страницы.");
+      else if (c !== "stopped") setStatus("Микрофон не включился (" + (c || "ошибка") + "). Попробуй ещё раз.");
+    });
+  } else drillStep();
+}
+$("dstart").addEventListener("click", () => { drillToggle(); $("dstart").blur(); });
+$("prev").addEventListener("click", () => { if (S.mode === "ru") { ruStep(-1); return; } stopAll(); S.chunk = Math.max(0, S.chunk - 1); renderPractice(); });
+$("next").addEventListener("click", () => { if (S.mode === "ru") { ruStep(1); return; } stopAll(); S.chunk = Math.min(chunks().length - 1, S.chunk + 1); renderPractice(); });
+$("ticket").addEventListener("input", () => { const q = $("ticket").value.trim(); renderTopics(); const first = TOPICS.findIndex(t => t.tickets.includes(q)); if (q && first >= 0) selectTopic(first); });
+$("check").addEventListener("click", () => evaluate($("typed").value));
+
+renderTopics(); renderPractice();
+
+/* dictation arrives later; the page already works without it */
+(async () => {
+  let d = null;
+  try { d = await window.claude?.use?.("dictation"); } catch (e) { d = null; }
+  if (!d) { S.dict = null; renderPractice(); return; }
+  S.dict = d; $("rec").disabled = false; renderPractice();
+  d.onPartial(e => { if (D.on) return drillText("partial", e.text || ""); S.partial = e.text || ""; liveHeard(); });
+  d.onFinal(e => { if (D.on) return drillText("final", e.text || ""); S.heard = (S.heard + e.text); S.partial = ""; liveHeard(); });
+  d.onState(e => {
+    if (D.on) { if (e.state === "idle" && e.reason && e.reason !== "stopped") stopDrill("Микрофон остановлен. Нажми «Говорить», чтобы продолжить."); return; }
+    if (e.state === "listening") { setRecUi(true); setStatus("Говори. Когда закончишь, нажми «Стоп»."); }
+    if (e.state === "idle" && S.listening) { setRecUi(false); if (e.reason === "viewer_stopped" || e.reason === "time_limit") evaluate(S.heard + " " + S.partial); }
+  });
+})();
+</script>
+
+</body></html>
