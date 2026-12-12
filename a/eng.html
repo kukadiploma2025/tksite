@@ -64,6 +64,8 @@ h2 { font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; text-w
 .text .w.miss { color: var(--miss); background: var(--miss-bg); cursor: pointer; text-decoration: underline dotted; }
 .text .w.cur { background: var(--now); border-radius: 4px; }
 select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.text .s.sel { box-shadow: inset 0 -2px 0 var(--accent); }
+.text .s[data-i] { cursor: pointer; }
 .nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
@@ -106,6 +108,7 @@ textarea { width: 100%; min-height: 80px; padding: 9px; font: inherit; border: 1
           <button type="button" id="modeAll" aria-pressed="true">Весь текст</button>
           <button type="button" id="modeSent" aria-pressed="false">По предложениям</button>
           <button type="button" id="modeDrill" aria-pressed="false">По словам</button>
+          <button type="button" id="modeRu" aria-pressed="false">По-русски</button>
         </div>
         <label class="rate">Скорость <input id="rate" type="range" min="0.6" max="1.1" step="0.05" value="0.85"></label>
         <label class="rate" id="dsizeWrap" hidden>Слов за раз <select id="dsize"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
@@ -121,7 +124,7 @@ textarea { width: 100%; min-height: 80px; padding: 9px; font: inherit; border: 1
         <button type="button" class="btn primary" id="listen">Послушать</button>
         <button type="button" class="btn rec" id="rec" aria-pressed="false" disabled>Говорить</button>
         <button type="button" class="btn" id="reset">Сбросить</button>
-        <button type="button" class="btn primary" id="dstart" hidden>Начать</button>
+        <button type="button" class="btn primary" id="dstart" hidden>Говорить</button>
         <button type="button" class="btn" id="dnext" hidden>Дальше</button>
       </div>
       <div class="status" id="status">Нажми «Послушать».</div>
@@ -161,11 +164,33 @@ const TOPICS = [
   sentences: text.split(/(?<=[.?!]["”]?)\s+(?=[A-Z“"])/)
 }));
 
+const RU_TEXT = [
+"Тудэй ай вуд лайк ту ток эбаут трансферабл скилз. Зиз а эбилитиз зэт ю кэн юз ин эни джоб о индастри, нот онли ин уан пазишн. Фо игзампл, коммьюникэйшн, тимворк, проблем-солвинг, тайм мэнэджмент энд лидэшип а ол трансферабл скилз. Зэй а вери импотант тудэй бикоз кэриэз чейндж квикли, энд мэни пипл ворк ин сэвэрал дифрент филдз дьюринг зэр лайвз. Эмплойэз вэлью кэндидэйтс ху кэн лён фаст энд эдэпт ту нью ситьюэйшнз. Фор инстанс, э тичэ ху иксплэйнз айдиэз клиэли кэн изили ворк ин трэйнинг о сэйлз. Ту шоу зиз скилз, ю шуд гив спэсифик игзампэлз ин ё си-ви энд эт эн интервью, сач эз «ай лэд э тим ов файв пипл». Ю кэн дивелоп зэм сру волонтиринг, парт-тайм джобз, корсиз энд проджектс. Ин конклюжн, хард скилз мэй хэлп ю гет эн интервью, бат трансферабл скилз хэлп ю гроу энд ивн чейндж ё кариэ.",
+"Науэдэйз эн онлайн профайл из офн зэ фёст импрэшн зэт эмплойэз гет эбаут ю, соу ит из импотант ту мэйк ит профэшнл. Фёст ов ол, ай вуд сэджест юзинг э клиэ, фрэндли фоутоу виз э плэйн бэкграунд. Сэкэнд, ю шуд райт э шот хэдлайн зэт иксплэйнз ват ю ду, энд э самэри ов сри о фо лайнз виз ё мэйн скилз энд эчивментс. Ит вуд би э гуд айдиэ ту эд намбэз, фор игзампл «ай инкрист сэйлз бай твенти пэсэнт». Олсоу, чек ё спеллинг кэфули энд римув эни анпрофэшнл поустс о фоутоуз. Вай доунт ю аск колигз фо рекомэндэйшнз? Ит из юсфул ту юз зэ сэйм нэйм энд фоутоу он ол нетворкс, чек ё прайвэси сэтингз, эд нью контактс энд поуст регьюлэли. Ту сам ап, э гуд профайл хэлпс рекрутэз файнд ю энд шоуз зэт ю а э сириэс профэшнл.",
+"Джэпэн хэз уан ов зэ ладжист энд моуст дивелопт икономиз ин зэ ворлд. Ит из эн экспорт-ориентид кантри, энд ит из фэймэс фо итс хай-квалити продактс. Зэ стронгист сэктэз а зэ кар индастри, виз кампэниз лайк Тойота энд Хонда, илектроникс, сач эз Сони энд Панасоник, роубатикс энд присижн мэшинэри. Джэпэн хэз фью нэчрал ресосиз, соу ит импортс ойл, гэс энд ро матириэлз. Зэ сэксэс ов зи икономи из бэйст он текнолоджи, дисиплин энд зи айдиэ ов кайдзен, виш минз континьюэс импрувмент. Хауэвэ, Джэпэн олсоу хэз сириэс проблемз. Зэ попьюлэйшн из эйджинг энд шринкинг, пабликк дэт из вери хай, энд зэ кантри хэд лонг пириэдз ов лоу гроус энд фоллинг прайсиз, виш пипл кол зэ «лост дэкэйдз». Нэчрал дизастэз энд э вик йен а олсоу чэлинджиз. Ин конклюжн, Джэпэн хэз стронг индастри энд иновэйшн, бат итс демографик ситьюэйшн из зэ мэйн проблем фо зэ фьючэ.",
+"Зи энэджи индастри из уан ов зэ моуст импотант сэктэз ин зэ ворлд, бикоз эври бизнис энд эври хоум нидз энэджи. Зэ а сэвэрал соусиз. Зэ фёст груп из фосил фьюэлз: ойл, гэс энд коул. Зэн зэр из ньюклиэ энэджи энд ринюэбл соусиз сач эз соула, винд энд хайдроу пауэ. Казахстан из э рич кантри ин зис сэнс: ит хэз ладж ризёвз ов ойл, гэс энд коул, энд ит из зэ бигист продьюсэ ов юрэйниэм ин зэ ворлд. Ринюэбл проджектс, испэшли винд энд соула, а олсоу гроуинг хиэ. Эт зэ сэйм тайм, зи индастри хэз проблемз: кабэн дайоксайд имишнз коз клаймит чейндж, прайсиз чейндж офн, энд кантриз вонт энэджи сикьюрити. Тудэй зэ мэйн трендз а зэ свич ту ринюэблз, энэджи эфишнси, илектрик казэ энд смат гридз. Ин конклюжн, зэ фьючэ ов энэджи из э бэлэнс битвин рилайэбл, эфодэбл энд клин пауэ.",
+"Интэрапшнз а э номл пат ов воркинг лайф. Зэй кэн би фоун колз, имэйлз, колигз ху кам ту ё деск, о ноутификэйшнз он ё фоун. Зэ проблем из зэт афтэ эн интэрапшн ит кэн тэйк ап ту твенти минитс ту фоукас эгэйн. Эз э ризалт, пипл фил стрэст, мэйк мистэйкс энд мис дэдлайнз. Хау кэн ви дил виз зис? Фёст, плэн «фоукас тайм» энд тён оф ноутификэйшнз. Сэкэнд, чек ё имэйл эт сэт таймз, нот ол дэй. Сёд, пут он хэдфоунз о клоуз зэ до вэн ю нид ту консэнтрэйт. Ит из олсоу импотант ту би полайт. Ю кэн сэй: «Кэн ай гет бэк ту ю ин фифтин минитс?» о «Айм ин зэ мидл ов самсинг, куд ви ток эт сри?» Ви шуд олсоу прайоритайз: ёджент сингз фёст, зэн импотант уанз. Ин конклюжн, иф ви мэнидж интэрапшнз полайтли энд клиэли, ви стэй продактив энд кип гуд рилэйшнз виз колигз.",
+"Лардж-скэйл проджектс а вери биг пландз зэт нид э лот ов мани, пипл энд тайм. Гуд игзампэлз а Экспоу ту сауздн энд сэвэнтин ин Астана, зэ Чэнл Танл битвин Ингленд энд Франс, зэ Грэйт Вол ов Чайна энд зэ Бурдж Халифа ин Дубай. Зиз проджектс южуали хэв э биг баджит, мэни стэйкхолдэз энд э хай левл ов риск. Зэй гоу сру сэвэрал стэйджиз: плэнинг, фандинг, дизайн, констракшн, мониторинг энд комплишн. Ту би сэксесфул, э проджект нидз клиэ гоулз, э строн проджект мэнэджэ, гуд тимворк энд регьюлэ коммьюникэйшн. Риск энд баджит контроул а олсоу исэншл. Зэ моуст коммон проблемз а дилэйз, хайэ костс зэн пландз энд чейнджиз ин зэ скоуп ов ворк. Ин конклюжн, лардж проджектс а дификалт, бат виз кэфул плэнинг энд э гуд тим зэй кэн бринг грэйт бенефитс ту э сити, э кантри энд итс пипл.",
+"Гивинг инструкшнз клиэли из эн импотант скил эт ворк. Вэн ю гив инструкшнз, ю шуд би шот, клиэ энд полайт. Юз э лождикл одэ виз вордз лайк фёст, некст, зэн энд файнэли, энд гив уан степ эт э тайм. Фор игзампл, «Куд ю плиз сэнд зис рипот ту зэ клайэнт? Мэйк шуэ ю чек зэ намбэз, энд доунт фэгет ту эд зэ дэдлайн». Афтэ зэт, чек андэстэндинг бай аскинг, «Из зэт клиэ?» о «Ду ю хэв эни квэсчнз?» Вэн ю рисив инструкшнз, лисн кэфули энд тэйк ноутс. Ю кэн рипит зэ мэйн пойнтс, «Соу ай шуд сэнд ит тудэй», энд аск фо клэрификэйшн иф нидид: «Куд ю иксплэйн зэт эгэйн?» Зэн конфём, «Анэстуд, ноу проблем». Коммон мистэйкс а спикинг ту фаст, биинг вэйг, энд нот аскинг квэсчнз. Ин конклюжн, клиэ инструкшнз энд эктив лисенинг сэйв тайм энд привент эрэз.",
+"Онлайн маркитс а вебсайтс энд эпс вэа пипл бай энд сэл гудз энд сёвисиз. Фэймэс игзампэлз а Эмэзон, Алибаба, Иби, энд ин Казахстан, Каспи.кз, Вайлдберриз энд ОЛХ. Зэй хэв мэни эдвантиджиз. Ви кэн шоп твенти-фо ауэз э дэй, кампэ прайсиз, рид ривьюз энд гет дэливэри ту аур хоум. Фо сэлэз, онлайн маркитс лоуэ костс энд гив эксэс ту кастомэз ол оувэ зэ ворлд. Хауэвэ, зэр а дисэдвантиджиз ту: фрод, фэйк продактс, лэйт дэливэри энд проблемз виз ритёнз. Ви олсоу кэннот трай о тач зэ продакт бифо байинг, энд ауэ пёсонл дэйта маст би протектид. Тудэйз трендз а моубайл шопинг, соушл мидиэ сэйлз, кью-ар пэймэнтс энд эй-ай рекомэндэйшнз. Май эдвайс из ту чек зэ сэлэз рэйтинг, рид ривьюз энд пэй сикьюэли. Ин конклюжн, онлайн маркитс а гроуинг фаст энд а чейнджинг зэ вэй ви шоп.",
+"Консэнсэс минз э дженэрал эгримент зэт эвривадди ин э груп кэн эксэпт. Ит из импотант ин тимз бикоз пипл сэпот дисижнз зэт зэй хэлпт ту мэйк. Ту билд консэнсэс, ви южуали фолоу сэвэрал степс. Фёст, дифайн зэ проблем клиэли. Сэкэнд, лисн ту эвривансиз опинион. Зэн файнд коммон граунд, дискасс дифрент опшнз энд би реди ту компромайз. Эт зи энд, самэрайз зэ дисижн энд конфём ит. Юсфул фрэйзиз а: «Ай си ё пойнт, бат…», «Хау эбаут…?», «Шэл ви мит халфвэй?» энд «Соу ви ол эгри зэт…» Иф ю дисэгри, ю кэн сэй полайтли, «Айм эфрэйд ай кант эгри бикоз…» Гуд скилз фо зис проусэс а эктив лисенинг, риспэкт, флексибилити энд э нютрал лидэ. Зэ мэйн бенефит из строн тим комитмэнт энд фьюэ конфликтс. Ин конклюжн, ричинг эгримент тэйкс тайм, бат ит мэйкс зэ тим стронгэ.",
+"Иновэйшн минз э нью о импрувд продакт зэт солвз э проблем фо пипл. Гуд дизайн из нот онли эбаут бьюти; ит из эбаут хау э продакт воркс. Зэ дизайн проусэс южуали стартс виз рисёч ов кастомэз нидз. Зэн зэ тим брэйнстомз айдиэз, мэйкс э проутотайп, тестс ит, импрувз ит энд файнэли лончиз ит он зэ маркит. Э гуд продакт шуд би юзэ-фрэндли, фанкшнл, этрактив, сэйф энд эфодэбл, энд тудэй ит шуд олсоу би састэйнэбл, виз эко-фрэндли матириэлз. Игзампэлз ов иновэйтив дизайн а зи Айфоун, Тесла илектрик казэ, Дайсон вэкьюм клинэз, фоулдэбл фоунз энд смат-вочиз. Нью текнолоджиз сач эз атифишл интэлиджнс, три-ди принтинг энд вёчуэл рилити хэлп дизайнэз ворк фастэ. Зэ мэйн чэлинджиз а кост, тайм энд зэ риск ов фэйлье. Ин конклюжн, сэксэсфул дизайн комбайнз фом энд фанкшн энд мэйкс пиплз лайвз изиэ.",
+"Бифо э продакт гоуз он сэйл, кампэниз тест ит. Тестинг чекс квалити, сэйфти энд пэфомэнс, файндз дифектс ёли энд сэйвз мани. Зэ мэйн мэзэдз а лэбратри тестс, фоукас групс, бита тестинг, кастомэ трайэлз энд квалити контроул. Афтэ зэ лонч, кастомэз райт продакт ривьюз. Э ривью из фидбэк виз э рэйтинг энд э комэнт. Э гуд ривью инклюдз э шот дискрипшн, зи эдвантиджиз энд дисэдвантиджиз, зэ прайс энд вэлью фо мани, энд э рекомэндэйшн. Юсфул фрэйзиз а: «Зэ мэйн эдвантидж из…», «Он зи азэ хэнд…», «Итс вос зэ мани» энд «Ай вуд рэйт ит фо аут ов файв». Ривьюз а вери импотант бикоз нью байэз рид зэм бифо зэй дисайд, энд кампэниз юз зэм ту импрув зэр продактс. Ин конклюжн, тестинг энд ривьюз хэлп ту мэйк продактс бетэ энд кастомэз хэпиэ.",
+"Сэйфти эт ворк из зэ риспонсибилити ов боус зи эмплойэ энд зи эмплойиз. Зи эмплойэ маст провайд э сэйф плэйсворк, трэйнинг, протектив икуипмэнт энд фёст эйд. Эмплойиз маст фолоу зэ рулз, юз икуипмэнт корректли энд рипот эни дэйнджэ. Зэр а мэни хэзэдз эт ворк: слипс энд фолз, файэ, илектрик шок, хэви лифтинг, кэмикэлз, нойз, стрэс энд ивн лонг ауэз ин франт ов э компьютэ. Ту привент эксидэнтс, кампэниз юз вонинг сайнз, кип файэ эксит клиэ, огэнайз файэ дрилз энд провайд хэлмитс, гловз энд эгономик чэаз. Ит из олсоу импотант ту тэйк регьюлэ брэйкс. Ин эн имёджнси, ю шуд стэй ком, кол уан-уан-ту, лив зэ билдинг энд гив фёст эйд иф ю кэн. Файнэли, эври эксидэнт маст би рипотид. Ин конклюжн, сэйфти из эвривансиз риспонсибилити, энд фолоуинг симпл рулз кэн сэйв лайвз.",
+"Биинг сикьюрити-кончес минз пэйинг этэншн ту сикьюрити эври дэй. Зэр а ту мэйн тайпс ов сикьюрити. Физикл сикьюрити инклюдз эксэс кадз, кэмэрэз энд визитэ бэджиз. Информэйшн сикьюрити протэктс пасвордс, компьютэз энд кампэни дэйта фром фишинг, вайрэсиз энд ликс. Хиэ а сам симпл типс. Юз стронг, дифрент пасвордс энд ту-фэктэ осэнтикэйшн. Ду нот клик он сэспишэс линкс о оупн анноун этачментс. Лок ё скрин вэн ю лив ё деск, энд невэ шэа ё пасвордс. Кип ё софтвэа апдэйтид, юз ви-пи-эн он пабликк вай-фай энд шред импотант докьюментс. Би кэфул виз соушл инжиниринг, фор игзампл фэйк фоун колз о имэйлз, энд олвэйз вэрифай ху из аскинг. Иф ю си самсинг сэспишэс, рипот ит имидиитли. Зэ консиквэнсиз ов э сикьюрити проблем кэн би мани лос энд дэмидж ту репьютэйшн. Ин конклюжн, эври эмплойи из зэ фёст лайн ов дифэнс.",
+"Эалайн кастомэ сёвис кавэз эвривинг зэт хэлпс пэсинджэз бифо, дьюринг энд афтэр э флайт. Ит инклюдз букинг, чек-ин, багидж, ин-флайт сёвис, рифандз энд лойалти проуграмз. Эйджэнтс олсоу дил виз дификалт ситьюэйшнз сач эз дилэйд о кэнсолд флайтс, лост лагидж, оувэбукинг энд пэсинджэз ху нид спэшл эсистнс. Ту ду зис джоб вэл, ю нид полайтнис, пэйшнс, клиэ коммьюникэйшн, проблем-солвинг скилз энд зи эбилити ту стэй ком. Юсфул фрэйзиз а: «Хау мэй ай хэлп ю?», «Ай эполоджайз фо зи инконвиниэнс», «Лет ми чек зэт фо ю» энд «Ай вил эрэйндж э нью флайт». Кампэниз лайк Эа Астана энд Тёкиш Эалайнз ноу зэт гуд сёвис криэйтс лойэл кастомэз энд э строн репьютэйшн. Ин конклюжн, ин зи эалайн бизнис, фрэндли энд профэшнл сёвис из джаст эз импотант эз сэйф флайтс.",
+"Комплэйнтс а нот олвэйз бэд ньюз, бикоз зэй шоу ас хау ту импрув. Зэр а файв симпл степс ту дил виз зэм. Фёст, лисн кэфули энд ду нот интэрапт. Сэкэнд, эполоджайз энд шоу эмпэси бай сэйинг, «Айм сори ту хиэ зэт» о «Ай андэстэнд хау фрастрэйтинг зис из». Сёд, аск квэсчнз ту андэстэнд зэ проблем фули. Фос, офэ э солюшн, сач эз э рифанд, э риплэйсмент о э дискаунт, энд сэй, «Лет ми си ват ай кэн ду». Файнэли, фолоу ап ту мэйк шуэ зэ кастомэ из сэтисфайд. Зэр а олсоу сингз ю шуд невэ ду: ду нот агью, ду нот блэйм зэ кастомэ энд ду нот промис самсинг ю кэннот ду. Иф ю кэннот солв зэ проблем, пас ит ту э мэнидже. Ин конклюжн, э вэл-хэндлд комплэйнт кэн тён эн энгри кастомэ инту э лойэл уан.",
+"Диджитл коммьюникэйшн инклюдз имэйл, мэсинджэз лайк Вотсап энд Телеграм, видиоу колз он Зум о Тимз, соушл мидиэ энд клауд тулз. Ит хэз мэни эдвантиджиз: ит из фаст, чип энд глоубл, ит кипс э ритн рэкод, энд ит мэйкс римоут ворк посибл. Хауэвэ, зэр а олсоу дисэдвантиджиз. Визаут тоун ов войс энд боди лэнгвидж, мисандэстэндингз а коммон. Ви рисив ту мач информэйшн, зэр а сикьюрити рискс, энд пёсонл контакт бикамз лэс фриквэнт. Зэт из вай нэтикет из импотант. Райт э клиэ сабджикт лайн, кип э полайт тоун, ду нот райт ин кэпитл лэтэз, риплай он тайм, би кэфул виз «Риплай ол» энд прувриид бифо сэндинг. Дьюринг видиоу колз, мьют ё майкрофоун вэн ю а нот спикинг. Чуз зэ райт чэнл: фо ёджэнт мэтэз, кол; фо фомл мэтэз, райт эн имэйл. Ин конклюжн, диджитл тулз а пауэфул иф ви юз зэм коректли.",
+"Коммьюникэйшн проблемз хэпн ин эври воклэйс. Зэ моуст коммон козиз а лэнгвидж бэриэз, калчрл дифрэнсиз, нойз о текникл проблемз, анклиэ мэсиджиз, пуэ лисенинг, стронг имоушнз, ту мач информэйшн энд дифрент тайм зоунз. Фочунитли, зэр а пракктикл солюшнз. Фёст, спик симпли энд клиэли. Сэкэнд, чек андэстэндинг бай пэрэфрэйзинг, фор игзампл, «Соу ю мин зэт…?» Сёд, пракктис эктив лисенинг энд аск оупн квэсчнз. Визуэлз сач эз чатс энд слайдз кэн олсоу хэлп. Афтэ митингз, сэнд э ритн самэри соу зэт эвривадди ноуз зэ дисижнз. Чуз зэ райт чэнл фо ич мэсидж, би пэйшнт энд шоу эмпэси, энд аск фо фидбэк. Калчрл эвэнис трэйнинг из олсоу юсфул ин интэнэшнл тимз. Ин конклюжн, гуд коммьюникэйшн из э клиэ мэсидж тугедэ виз гуд лисенинг."
+];
+
+TOPICS.forEach((t, i) => { t.ru = RU_TEXT[i]; t.ruSentences = RU_TEXT[i].split(/(?<=[.?!]["»”]?)\s+(?=[А-ЯЁA-Z«“"])/); });
+
 const $ = id => document.getElementById(id);
 const S = { topic: 0, mode: "all", chunk: 0, listening: false, playing: false, heard: "", partial: "", dict: undefined, lang: "en-US", gone: false };
 try { const v = parseInt(localStorage.getItem("spk-topic"), 10); if (v >= 0 && v < TOPICS.length) S.topic = v; } catch (e) {}
 
-const chunks = () => S.mode === "sent" ? TOPICS[S.topic].sentences : [TOPICS[S.topic].sentences.join(" ")];
+const chunks = () => S.mode === "ru" ? TOPICS[S.topic].ruSentences : S.mode === "sent" ? TOPICS[S.topic].sentences : [TOPICS[S.topic].sentences.join(" ")];
 const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const setStatus = t => { $("status").textContent = t; };
 
@@ -202,9 +227,13 @@ function renderPractice() {
   $("modeAll").setAttribute("aria-pressed", String(S.mode === "all"));
   $("modeSent").setAttribute("aria-pressed", String(S.mode === "sent"));
   $("modeDrill").setAttribute("aria-pressed", String(S.mode === "drill"));
+  $("modeRu").setAttribute("aria-pressed", String(S.mode === "ru"));
   const dr = S.mode === "drill";
   $("dsizeWrap").hidden = !dr; $("remoteWrap").hidden = !dr; $("dstart").hidden = !dr; $("listen").hidden = dr; $("dnext").hidden = true;
-  $("rec").hidden = dr || S.dict === null; $("manual").hidden = dr || S.dict !== null;
+  const ruMode = S.mode === "ru";
+  $("rec").hidden = dr || ruMode; $("rec").disabled = !S.dict;
+  if (!S.listening) $("rec").textContent = S.dict === null ? "Микрофон недоступен" : "Говорить";
+  $("manual").hidden = dr || ruMode || S.dict !== null;
   const cs = chunks();
   if (S.chunk >= cs.length) S.chunk = 0;
   $("nav").hidden = cs.length < 2;
@@ -214,11 +243,12 @@ function renderPractice() {
   renderPlain();
   S.heard = ""; S.partial = "";
   $("heard").hidden = true; $("score").hidden = true;
-  setStatus(dr ? "Лучше в наушниках. Нажми «Начать» или кнопку пульта: он скажет несколько слов, ты повторишь, и он пойдёт дальше. Кнопка пульта при повторении переходит к следующим словам." : S.mode === "sent" ? "Нажми «Послушать» или кнопку громкости на пульте: громче читает следующее предложение, тише предыдущее." : "Нажми «Послушать».");
+  setStatus(dr ? "Лучше в наушниках. Нажми «Говорить» или кнопку пульта: он скажет несколько слов, ты повторишь, и он пойдёт дальше. Кнопка пульта при повторении переходит к следующим словам." : ruMode ? "Он читает транскрипцию русским голосом. «Послушать» читает с выбранного предложения до конца. «Дальше», «Назад» и кнопки громкости на пульте читают по одному предложению. Нажми на предложение, чтобы услышать его." : S.mode === "sent" ? "Нажми «Послушать» или кнопку громкости на пульте: громче читает следующее предложение, тише предыдущее." : "Нажми «Послушать».");
 }
 function sentencesOfChunk() { return S.mode === "sent" ? [chunks()[S.chunk]] : TOPICS[S.topic].sentences; }
 function renderPlain(activeIdx = -1) {
   if (S.mode === "drill") { renderDrill(); return; }
+  if (S.mode === "ru") { renderRu(); return; }
   const box = $("text"); box.textContent = "";
   sentencesOfChunk().forEach((s, i) => {
     const sp = document.createElement("span"); sp.className = "s" + (i === activeIdx ? " now" : "");
@@ -227,19 +257,23 @@ function renderPlain(activeIdx = -1) {
 }
 
 /* ---------- reading aloud ---------- */
-let voice = null;
+let voice = null, ruVoice = null;
 function pickVoice() {
-  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const all = speechSynthesis.getVoices();
+  const vs = all.filter(v => /^en/i.test(v.lang));
   voice = vs.find(v => /en-US/i.test(v.lang) && /google|samantha|aria|jenny|natural/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+  const rs = all.filter(v => /^ru/i.test(v.lang));
+  ruVoice = rs.find(v => /google|milena|yuri|katya|svetlana|natural/i.test(v.name)) || rs[0] || null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
-function say(text, onend, onstart) {
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; if (voice) u.voice = voice; u.rate = parseFloat($("rate").value);
+function say(text, onend, onstart, lang) {
+  const u = new SpeechSynthesisUtterance(text), ru = lang === "ru-RU";
+  u.lang = ru ? "ru-RU" : "en-US"; const v = ru ? ruVoice : voice; if (v) u.voice = v; u.rate = parseFloat($("rate").value);
   if (onend) u.onend = onend; u.onerror = onend || null; if (onstart) u.onstart = onstart;
   speechSynthesis.speak(u);
 }
 function listen() {
+  if (S.mode === "ru") return ruListen();
   if (!("speechSynthesis" in window)) { setStatus("Этот браузер не умеет читать вслух."); return; }
   if (S.playing) { stopAll(); setStatus("Остановлено."); return; }
   stopMic(true);
@@ -427,7 +461,7 @@ function stopDrill(msg) {
   D.on = false; D.run++; clearTimeout(D.timer); D.phase = "idle";
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (S.dict) S.dict.stop().catch(() => {});
-  $("dstart").textContent = "Начать"; $("dnext").hidden = true;
+  $("dstart").textContent = "Говорить"; $("dnext").hidden = true;
   renderDrill(); if (msg) setStatus(msg);
 }
 function drillDone() {
@@ -458,7 +492,7 @@ function remotePress() {
 }
 document.addEventListener("keydown", e => {
   if (learning) { e.preventDefault(); learning = false; remoteKey = e.key; try { localStorage.setItem("spk-remote-key", e.key); } catch (x) {} showKey(); setStatus("Кнопка привязана: " + keyName(e.key) + ". Теперь только она запускает следующие слова."); return; }
-  if (S.mode === "sent" && (VOL_UP.includes(e.key) || VOL_DOWN.includes(e.key))) {
+  if ((S.mode === "sent" || S.mode === "ru") && (VOL_UP.includes(e.key) || VOL_DOWN.includes(e.key))) {
     e.preventDefault(); if (!e.repeat) sentenceStep(VOL_UP.includes(e.key) ? 1 : -1); return;
   }
   if (S.mode !== "drill" || !$("remote").checked) return;
@@ -476,9 +510,47 @@ document.addEventListener("keyup", e => { if (S.mode === "drill" && D.on && e.ke
 /* ---------- volume buttons on the remote: next / previous sentence ---------- */
 const VOL_UP = ["AudioVolumeUp", "VolumeUp"], VOL_DOWN = ["AudioVolumeDown", "VolumeDown"];
 function sentenceStep(delta) {
+  if (S.mode === "ru") { ruStep(delta); return; }
   const last = chunks().length - 1, to = Math.min(last, Math.max(0, S.chunk + delta));
   if (to === S.chunk) { setStatus(delta > 0 ? "Это последнее предложение." : "Это первое предложение."); return; }
   stopAll(); S.chunk = to; renderPractice(); listen();
+}
+
+/* ---------- Russian tab: the transcription read in a Russian voice ---------- */
+function renderRu(active = -1) {
+  const box = $("text"); box.textContent = "";
+  TOPICS[S.topic].ruSentences.forEach((t, i) => {
+    const sp = document.createElement("span");
+    sp.className = "s" + (i === active ? " now" : i === S.chunk ? " sel" : "");
+    sp.dataset.i = String(i); sp.textContent = t + " "; box.append(sp);
+  });
+}
+function ruMark(k) {
+  S.chunk = k; const n = chunks().length;
+  $("pos").textContent = "Предложение " + (k + 1) + " из " + n;
+  $("prev").disabled = k === 0; $("next").disabled = k === n - 1; renderRu(k);
+}
+function ruSay(i, toEnd) {
+  if (!("speechSynthesis" in window)) { setStatus("Этот браузер не умеет читать вслух."); return; }
+  const ss = TOPICS[S.topic].ruSentences;
+  stopAll(); S.playing = true; $("listen").textContent = "Стоп";
+  setStatus(ruVoice ? "Слушай…" : "Русский голос не найден, читает голосом по умолчанию. Слушай…");
+  let k = i;
+  const next = () => {
+    if (!S.playing) return;
+    if (k >= ss.length || (k > i && !toEnd)) { S.playing = false; $("listen").textContent = "Послушать"; renderRu(); setStatus("Готово. Теперь повтори вслух сам(а)."); return; }
+    const j = k++; ruMark(j); say(ss[j], next, null, "ru-RU");
+  };
+  next();
+}
+function ruListen() {
+  if (S.playing) { stopAll(); setStatus("Остановлено."); renderRu(); return; }
+  ruSay(S.chunk, true);
+}
+function ruStep(delta) {
+  const last = chunks().length - 1, to = Math.min(last, Math.max(0, S.chunk + delta));
+  if (to === S.chunk) { setStatus(delta > 0 ? "Это последнее предложение." : "Это первое предложение."); return; }
+  ruSay(to, false);
 }
 
 /* ---------- wiring ---------- */
@@ -488,6 +560,8 @@ $("reset").addEventListener("click", () => { stopAll(); renderPractice(); });
 $("modeAll").addEventListener("click", () => { stopAll(); S.mode = "all"; S.chunk = 0; renderPractice(); });
 $("modeSent").addEventListener("click", () => { stopAll(); S.mode = "sent"; S.chunk = 0; renderPractice(); });
 $("modeDrill").addEventListener("click", () => { stopAll(); S.mode = "drill"; S.chunk = 0; renderPractice(); });
+$("modeRu").addEventListener("click", () => { stopAll(); S.mode = "ru"; S.chunk = 0; renderPractice(); });
+$("text").addEventListener("click", e => { if (S.mode !== "ru") return; const sp = e.target.closest(".s"); if (sp && sp.dataset.i !== undefined) ruSay(parseInt(sp.dataset.i, 10), false); });
 $("dsize").addEventListener("change", () => { stopAll(); renderPractice(); });
 $("dnext").addEventListener("click", () => { if (D.on && D.phase === "user") { const g = D.groups[D.gi], per = {}; for (let i = g.from; i < g.to; i++) per[i] = true; finishGroup(g, per); } });
 function drillToggle() {
@@ -500,15 +574,15 @@ function drillToggle() {
     setStatus("Включаю микрофон…");
     S.dict.start(S.lang ? { language: S.lang } : undefined).then(() => { if (D.on && D.run === run) drillStep(); }).catch(err => {
       const c = err && err.code; stopDrill("");
-      if (c === "unavailable" && S.lang) { S.lang = undefined; setStatus("Английский для диктовки недоступен, нажми «Начать» ещё раз."); }
+      if (c === "unavailable" && S.lang) { S.lang = undefined; setStatus("Английский для диктовки недоступен, нажми «Говорить» ещё раз."); }
       else if (c === "not_granted") setStatus("Доступ к микрофону не разрешён. Разреши его в меню Permissions страницы.");
       else if (c !== "stopped") setStatus("Микрофон не включился (" + (c || "ошибка") + "). Попробуй ещё раз.");
     });
   } else drillStep();
 }
 $("dstart").addEventListener("click", () => { drillToggle(); $("dstart").blur(); });
-$("prev").addEventListener("click", () => { stopAll(); S.chunk = Math.max(0, S.chunk - 1); renderPractice(); });
-$("next").addEventListener("click", () => { stopAll(); S.chunk = Math.min(chunks().length - 1, S.chunk + 1); renderPractice(); });
+$("prev").addEventListener("click", () => { if (S.mode === "ru") { ruStep(-1); return; } stopAll(); S.chunk = Math.max(0, S.chunk - 1); renderPractice(); });
+$("next").addEventListener("click", () => { if (S.mode === "ru") { ruStep(1); return; } stopAll(); S.chunk = Math.min(chunks().length - 1, S.chunk + 1); renderPractice(); });
 $("ticket").addEventListener("input", () => { const q = $("ticket").value.trim(); renderTopics(); const first = TOPICS.findIndex(t => t.tickets.includes(q)); if (q && first >= 0) selectTopic(first); });
 $("check").addEventListener("click", () => evaluate($("typed").value));
 
@@ -523,7 +597,7 @@ renderTopics(); renderPractice();
   d.onPartial(e => { if (D.on) return drillText("partial", e.text || ""); S.partial = e.text || ""; liveHeard(); });
   d.onFinal(e => { if (D.on) return drillText("final", e.text || ""); S.heard = (S.heard + e.text); S.partial = ""; liveHeard(); });
   d.onState(e => {
-    if (D.on) { if (e.state === "idle" && e.reason && e.reason !== "stopped") stopDrill("Микрофон остановлен. Нажми «Начать», чтобы продолжить."); return; }
+    if (D.on) { if (e.state === "idle" && e.reason && e.reason !== "stopped") stopDrill("Микрофон остановлен. Нажми «Говорить», чтобы продолжить."); return; }
     if (e.state === "listening") { setRecUi(true); setStatus("Говори. Когда закончишь, нажми «Стоп»."); }
     if (e.state === "idle" && S.listening) { setRecUi(false); if (e.reason === "viewer_stopped" || e.reason === "time_limit") evaluate(S.heard + " " + S.partial); }
   });
