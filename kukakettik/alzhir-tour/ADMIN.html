@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>АЛЖИР — Панель администрации</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<header><div class="brand">АЛЖИР <span>BOOKING</span></div><div class="sub">Панель администрации музея</div></header>
+<section id="login" class="panel narrow"><h1>Вход администратора</h1><p>Введите код доступа</p>
+<form id="loginForm"><input id="accessCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Код доступа" required maxlength="32"><button>Войти</button></form><div id="loginMsg" class="msg"></div></section>
+<section id="app" hidden><div class="toolbar"><h1>Заявки</h1><button class="secondary" id="reload">Обновить</button><button class="danger" id="logout">Выйти</button></div>
+<div class="tabs"><button class="tab active" data-tab="museum">Бронирования музея</button><button class="tab" data-tab="operator">Заявки KETTIK KUKA</button></div>
+<div id="items" class="cards"></div><div id="appMsg" class="msg"></div></section>
+<footer>ALZHIR BOOKING SYSTEM</footer></main><script src="config.js"></script><script src="app.js"></script>
+<script>window.initPanel("admin");</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KETTIK KUKA — Кабинет туроператора</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<header><div class="brand">KETTIK <span>KUKA</span></div><div class="sub">Кабинет туроператора</div></header>
+<section id="login" class="panel narrow"><h1>Вход туроператора</h1><p>Введите код доступа</p>
+<form id="loginForm"><input id="accessCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Код доступа" required maxlength="32"><button>Войти</button></form><div id="loginMsg" class="msg"></div></section>
+<section id="app" hidden><div class="toolbar"><h1>Мои заявки</h1><button class="secondary" id="reload">Обновить</button><button class="danger" id="logout">Выйти</button></div>
+<form id="bookingForm" class="panel"><h2>Новая заявка</h2><div class="formgrid">
+<label>Дата посещения<input type="date" id="visit_date" required></label><label>Время<select id="start_time"><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label>
+<label>Количество посетителей<input id="visitor_count" type="number" min="1" max="20" value="1" required></label><label>Организация<input id="organization"></label>
+<label>Контактное лицо<input id="contact_name" required></label><label>Телефон<input id="phone" required></label>
+<label class="wide">Комментарий<textarea id="comment" rows="3"></textarea></label></div><button>Отправить заявку</button><div id="formMsg" class="msg"></div></form>
+<div id="items" class="cards"></div><div id="appMsg" class="msg"></div></section>
+<footer>ALZHIR BOOKING SYSTEM</footer></main><script src="config.js"></script><script src="app.js"></script>
+<script>window.initPanel("operator");</script></body></html>
