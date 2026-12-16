@@ -1,198 +1,46 @@
 <!doctype html>
 <html lang="ru">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>KETTIK KUKA — Кабинет туроператора</title>
-
-  <link rel="stylesheet" href="./style.css?v=4">
+  <title>KETTIK KUKA — кабинет туроператора</title>
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
-
-<body>
-
+<body data-role="operator">
 <main class="wrap">
-
   <header>
     <div class="brand">KETTIK <span>KUKA</span></div>
     <div class="sub">Кабинет туроператора</div>
   </header>
 
-  <!-- ВХОД -->
   <section id="login" class="panel narrow">
-
     <h1>Вход туроператора</h1>
-
-    <p>Введите код доступа</p>
-
     <form id="loginForm">
-
-      <input
-        id="accessCode"
-        type="password"
-        inputmode="numeric"
-        autocomplete="current-password"
-        placeholder="Код доступа"
-        required
-        maxlength="32"
-      >
-
+      <label>Код доступа
+        <input id="accessCode" type="password" autocomplete="current-password" required maxlength="64">
+      </label>
       <button type="submit">Войти</button>
-
     </form>
-
-    <div id="loginMsg" class="msg"></div>
-
+    <div id="loginMsg" class="msg" role="status"></div>
   </section>
 
-  <!-- КАБИНЕТ ТУРОПЕРАТОРА -->
   <section id="app" hidden>
-
     <div class="toolbar">
-
-      <h1>Мои заявки</h1>
-
-      <button
-        type="button"
-        class="secondary"
-        id="reload">
-        Обновить
-      </button>
-
-      <button
-        type="button"
-        class="danger"
-        id="logout">
-        Выйти
-      </button>
-
+      <nav class="tabs">
+      <button type="button" class="tab" data-tab="new">Новая заявка</button>
+      <button type="button" class="tab" data-tab="list">Мои заявки</button>
+      <button type="button" class="tab" data-tab="calendar">Календарь</button>
+      </nav>
+      <button type="button" class="secondary" id="reload">Обновить</button>
+      <button type="button" class="secondary" id="logout">Выйти</button>
     </div>
-
-    <!-- НОВАЯ ЗАЯВКА -->
-    <form id="bookingForm" class="panel">
-
-      <h2>Новая заявка</h2>
-
-      <div class="formgrid">
-
-        <label>
-          Дата посещения
-          <input
-            type="date"
-            id="visit_date"
-            required
-          >
-        </label>
-
-        <label>
-          Время посещения
-          <select id="start_time" required>
-            <option value="10:00">10:00</option>
-            <option value="11:00">11:00</option>
-            <option value="12:00">12:00</option>
-            <option value="13:00">13:00</option>
-            <option value="14:00">14:00</option>
-            <option value="15:00">15:00</option>
-            <option value="16:00">16:00</option>
-            <option value="17:00">17:00</option>
-          </select>
-        </label>
-
-        <label>
-          Количество посетителей
-          <input
-            type="number"
-            id="visitor_count"
-            min="1"
-            max="20"
-            value="1"
-            required
-          >
-        </label>
-
-        <label>
-          Организация
-          <input
-            type="text"
-            id="organization"
-            placeholder="Название организации"
-          >
-        </label>
-
-        <label>
-          Контактное лицо
-          <input
-            type="text"
-            id="contact_name"
-            placeholder="ФИО"
-            required
-          >
-        </label>
-
-        <label>
-          Телефон
-          <input
-            type="tel"
-            id="phone"
-            placeholder="+7 700 000 00 00"
-            required
-          >
-        </label>
-
-        <label class="wide">
-          Комментарий
-          <textarea
-            id="comment"
-            rows="3"
-            placeholder="Дополнительная информация">
-          </textarea>
-        </label>
-
-      </div>
-
-      <button type="submit">
-        Отправить заявку
-      </button>
-
-      <div id="formMsg" class="msg"></div>
-
-    </form>
-
-    <!-- МОИ ЗАЯВКИ -->
-    <h2>История заявок</h2>
-
-    <div id="items" class="cards"></div>
-
-    <div id="appMsg" class="msg"></div>
-
+    <div id="appMsg" class="msg" role="status"></div>
+    <div id="view"></div>
   </section>
 
-  <footer>
-    ALZHIR BOOKING SYSTEM
-  </footer>
-
+  <footer>ALZHIR BOOKING SYSTEM</footer>
 </main>
-
-<!-- Конфигурация Supabase -->
-<script src="./config.js?v=4"></script>
-
-<!-- Основной JavaScript -->
-<script src="./app.js?v=4"></script>
-
-<!-- Запуск кабинета -->
-<script>
-  window.addEventListener("DOMContentLoaded", function () {
-
-    if (typeof window.initPanel === "function") {
-      window.initPanel("operator");
-    } else {
-      document.getElementById("loginMsg").textContent =
-        "Ошибка загрузки app.js. Проверьте файл.";
-    }
-
-  });
-</script>
-
+<script src="./config.js?v=5"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>

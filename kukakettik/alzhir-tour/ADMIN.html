@@ -3,120 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>АЛЖИР — Панель администрации</title>
-
-  <link rel="stylesheet" href="./style.css?v=4">
+  <title>АЛЖИР — администрация музея</title>
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
-
-<body>
-
+<body data-role="admin">
 <main class="wrap">
-
   <header>
     <div class="brand">АЛЖИР <span>BOOKING</span></div>
-    <div class="sub">Панель администрации музея</div>
+    <div class="sub">Кабинет администрации музея</div>
   </header>
 
-  <!-- ВХОД -->
   <section id="login" class="panel narrow">
-
     <h1>Вход администратора</h1>
-
-    <p>Введите код доступа</p>
-
     <form id="loginForm">
-
-      <input
-        id="accessCode"
-        type="password"
-        inputmode="numeric"
-        autocomplete="current-password"
-        placeholder="Код доступа"
-        required
-        maxlength="32"
-      >
-
+      <label>Код доступа
+        <input id="accessCode" type="password" autocomplete="current-password" required maxlength="64">
+      </label>
       <button type="submit">Войти</button>
-
     </form>
-
-    <div id="loginMsg" class="msg"></div>
-
+    <div id="loginMsg" class="msg" role="status"></div>
   </section>
 
-  <!-- ПАНЕЛЬ АДМИНИСТРАТОРА -->
   <section id="app" hidden>
-
     <div class="toolbar">
-
-      <h1>Заявки</h1>
-
-      <button
-        type="button"
-        class="secondary"
-        id="reload">
-        Обновить
-      </button>
-
-      <button
-        type="button"
-        class="danger"
-        id="logout">
-        Выйти
-      </button>
-
+      <nav class="tabs">
+      <button type="button" class="tab" data-tab="list">Заявки</button>
+      <button type="button" class="tab" data-tab="calendar">Календарь</button>
+      <button type="button" class="tab" data-tab="new">Записать</button>
+      <button type="button" class="tab" data-tab="schedule">Расписание</button>
+      <button type="button" class="tab" data-tab="stats">Статистика</button>
+      <button type="button" class="tab" data-tab="operators">Туроператоры</button>
+      <button type="button" class="tab" data-tab="log">История</button>
+      </nav>
+      <button type="button" class="secondary" id="reload">Обновить</button>
+      <button type="button" class="secondary" id="logout">Выйти</button>
     </div>
-
-    <div class="tabs">
-
-      <button
-        type="button"
-        class="tab active"
-        data-tab="museum">
-        Бронирования музея
-      </button>
-
-      <button
-        type="button"
-        class="tab"
-        data-tab="operator">
-        Заявки KETTIK KUKA
-      </button>
-
-    </div>
-
-    <div id="items" class="cards"></div>
-
-    <div id="appMsg" class="msg"></div>
-
+    <div id="appMsg" class="msg" role="status"></div>
+    <div id="view"></div>
   </section>
 
-  <footer>
-    ALZHIR BOOKING SYSTEM
-  </footer>
-
+  <footer>ALZHIR BOOKING SYSTEM</footer>
 </main>
-
-<!-- Сначала конфигурация -->
-<script src="./config.js?v=4"></script>
-
-<!-- Затем основной JavaScript -->
-<script src="./app.js?v=4"></script>
-
-<!-- Запуск панели -->
-<script>
-  window.addEventListener("DOMContentLoaded", function () {
-
-    if (typeof window.initPanel === "function") {
-      window.initPanel("admin");
-    } else {
-      document.getElementById("loginMsg").textContent =
-        "Ошибка загрузки app.js. Проверьте файл.";
-    }
-
-  });
-</script>
-
+<script src="./config.js?v=5"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
