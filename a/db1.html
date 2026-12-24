@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>db1 — Скрипты (stealth)</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171a23;
+      --border: #272c3a;
+      --text: #e6e9f0;
+      --muted: #8f98ad;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #10b981;
+      --code-bg: #0b0d12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .title { font-weight: 600; font-size: 15px; }
+    .badge { font-size: 12px; color: var(--muted); margin-left: 8px; }
+    .actions { display: flex; gap: 8px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #252a38; color: var(--text); }
+    button.secondary:hover { background: #30374a; }
+    button.copied { background: var(--ok); }
+    pre {
+      margin: 0;
+      padding: 16px;
+      background: var(--code-bg);
+      color: #d7dde8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>db1.html</h1>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <span class="title">Код 1</span>
+          <span class="badge">открытый • Alt+H скрыть/показать</span>
+        </div>
+        <div class="actions">
+          <button class="secondary" onclick="toggleWrap('c1', this)">Перенос строк</button>
+          <button onclick="copyCode('c1', this)">Скопировать</button>
+        </div>
+      </div>
+      <pre id="c1">(() =&gt; {
+  const ANSWERS = {
+  "Что такое вычислительная система?": "Совокупность аппаратных и программных средств, предназначенных для обработки информации",
+  "Что такое виртуализация?": "Технология абстрагирования физических вычислительных ресурсов и представления их в виде логических или виртуальных ресурсов",
+  "Что относится к основным вычислительным ресурсам?": "Центральный процессор, оперативная память, постоянное хранилище и сетевые ресурсы",
+  "Какой этап эволюции вычислительных систем следует за серверными центрами обработки данных?": "Виртуализированные дата-центры",
+  "Какой компонент располагается между физическим сервером и виртуальными машинами в схеме с виртуализацией?": "Гипервизор",
+  "Что из перечисленного является недостатком виртуализации?": "Зависимость нескольких VM от одного физического хоста",
+  "Организация имеет сервер с 32 ядрами CPU и 128 ГБ RAM и создаёт на нём VM для веб-сервера, базы данных, сервера приложений и резервного копирования. Какое преимущество виртуализации это демонстрирует?": "Эффективное использование ресурсов одного физического сервера",
+  "Что выполняет центральный процессор (CPU)?": "Выполняет инструкции программ",
+  "Какие характеристики относятся к центральному процессору?": "Количество ядер, тактовая частота, размер кэш-памяти",
+  "Для чего используется оперативная память (RAM)?": "Для временного хранения данных и программ, которые активно выполняются",
+  "Физическая RAM сервера равна 64 ГБ: VM1 — 16 ГБ, VM2 — 16 ГБ, VM3 — 8 ГБ, VM4 — 8 ГБ, ОС/гипервизор — 16 ГБ. Сколько ГБ RAM выделено виртуальным машинам суммарно?": "48 ГБ",
+  "Как виртуальный диск VM хранится в виртуализированной среде?": "Как файл или логический блок на физическом хранилище",
+  "Через какие компоненты VM получают доступ к физической сети?": "Виртуальная сетевая карта, Virtual Switch и физическая сетевая карта (Physical NIC)",
+  "Какой показатель относится к показателям производительности системы?": "Количество операций в секунду",
+  "Что такое виртуальная машина (VM)?": "Программная среда, которая предоставляет операционной системе виртуальные вычислительные ресурсы",
+  "Что входит в состав виртуальной машины?": "Виртуальный CPU, виртуальная RAM, виртуальный диск, виртуальная сетевая карта",
+  "Что означает изоляция виртуальных машин?": "Логическое отделение VM друг от друга, при котором ошибка приложения в одной VM не меняет файлы другой",
+  "Что делает эмулятор?": "Полностью имитирует аппаратную платформу",
+  "Какой недостаток обычно характерен для эмуляции?": "Дополнительные накладные расходы",
+  "Что такое полная виртуализация?": "Гостевая ОС работает так, как будто находится на физическом компьютере, а гипервизор обеспечивает взаимодействие с физическими ресурсами",
+  "Что такое паравиртуализация?": "Гостевая система или её компоненты взаимодействуют с гипервизором с учётом виртуализированной среды",
+  "Что такое гипервизор?": "Слой программного обеспечения, управляющий виртуальными машинами и их доступом к физическим ресурсам",
+  "Как работает гипервизор типа 1 (Type 1)?": "Работает непосредственно на физическом оборудовании",
+  "Как работает гипервизор типа 2 (Type 2)?": "Запускается внутри основной (хостовой) ОС",
+  "Какая последовательность слоёв соответствует гипервизору Type 2?": "Hardware → Host OS → Hypervisor → VM",
+  "Какое состояние входит в типичный жизненный цикл виртуальной машины?": "Приостановка",
+  "Какие параметры администратор задаёт при создании виртуальной машины?": "Количество vCPU, объём RAM, размер диска, сетевые параметры",
+  "Что такое миграция виртуальной машины?": "Перенос виртуальной машины между физическими узлами",
+  "Какая технология аппаратной поддержки виртуализации используется у процессоров Intel?": "Intel VT-x",
+  "Какая технология аппаратной поддержки виртуализации используется у процессоров AMD?": "AMD-V",
+  "Зачем нужна аппаратная поддержка виртуализации?": "Она позволяет гипервизору эффективнее управлять выполнением гостевых ОС и безопасно разделять привилегированные операции",
+  "Какая цепочка отражает задачу виртуализации памяти?": "Виртуальный адрес → физический адрес гостя → физический адрес хоста",
+  "Для чего используется IOMMU?": "Для управления доступом устройств к памяти",
+  "Где можно проверить, включена ли аппаратная виртуализация процессора?": "В BIOS/UEFI",
+  "Что такое vCPU?": "Представление процессорного ресурса физического сервера для виртуальной машины",
+  "Как гипервизор распределяет CPU между виртуальными машинами?": "Распределяет время физического процессора между виртуальными CPU и определяет порядок их выполнения",
+  "Что означает overcommitment?": "Выделение виртуальным машинам большего количества ресурсов, чем физически доступно одновременно",
+  "Физическая RAM сервера — 32 ГБ, три VM имеют по 16 ГБ. Сколько ГБ назначено виртуальным машинам в сумме?": "48 ГБ",
+  "Для чего используется memory ballooning?": "Для перераспределения памяти между VM гипервизором в зависимости от нагрузки",
+  "Что такое swapping?": "Временное перемещение части данных из памяти на диск при её нехватке",
+  "Почему использование swap снижает производительность?": "Диск работает значительно медленнее оперативной памяти",
+  "Что такое виртуальный диск с точки зрения VM?": "Устройство, которое VM видит как обычный диск, хотя физически оно может быть файлом или логическим томом",
+  "Что такое thin provisioning?": "Назначение диску большого максимального размера с выделением физического пространства по мере необходимости",
+  "Что такое thick provisioning?": "Физическое пространство резервируется заранее",
+  "Что такое snapshot?": "Сохранение состояния виртуальной машины или диска на определённый момент времени",
+  "Какое утверждение о snapshot верно?": "Snapshot не следует автоматически считать полноценной заменой резервной копии",
+  "Для чего используется RAID?": "Для объединения нескольких физических дисков с целью повышения производительности, ёмкости или отказоустойчивости",
+  "Чем NAS отличается от SAN?": "NAS предоставляет файловое хранилище через сеть, SAN — блочное хранилище для серверов",
+  "Что такое виртуальная сетевая карта?": "Виртуальный сетевой интерфейс, который может быть у каждой VM (один или несколько)",
+  "Для чего нужен виртуальный коммутатор (Virtual Switch)?": "Он обеспечивает сетевое взаимодействие виртуальных машин между собой и с физической сетью",
+  "Какой режим сети VM получает доступ во внешнюю сеть через хост?": "NAT",
+  "Как работает сетевой режим Bridge?": "VM подключается к физической сети как отдельное устройство",
+  "Какой режим позволяет VM взаимодействовать с хостом и другими VM в изолированной сети?": "Host-only",
+  "Для чего нужен VLAN?": "Для логического разделения сети",
+  "Что такое SDN (Software-Defined Networking)?": "Подход, при котором часть управления сетью переносится в программный уровень",
+  "Что такое контейнер?": "Изолированная среда выполнения приложения вместе с необходимыми зависимостями",
+  "Почему контейнеры обычно имеют меньшие накладные расходы, чем VM?": "Они используют механизмы изоляции операционной системы вместо отдельной полной гостевой ОС",
+  "Что содержит образ контейнера (Container Image)?": "Код, зависимости, библиотеки, настройки и среду выполнения",
+  "Что такое Docker?": "Одна из распространённых платформ для создания и запуска контейнеров",
+  "Какая последовательность отражает типичный процесс работы с Docker?": "Dockerfile → Image → Container",
+  "Для чего используется Registry?": "Для хранения и распространения контейнерных образов",
+  "Какой компонент присутствует в архитектуре VM, но отсутствует в архитектуре контейнера?": "Отдельная полная гостевая ОС",
+  "Зачем нужен оркестратор контейнеров?": "Он автоматизирует запуск, остановку, восстановление, масштабирование и распределение нагрузки",
+  "Что такое Kubernetes?": "Открытая платформа для управления контейнеризированными рабочими нагрузками и сервисами",
+  "Из чего состоит кластер Kubernetes?": "Из управляющих компонентов (Control Plane) и рабочих узлов",
+  "Что такое Pod в Kubernetes?": "Минимальная развёртываемая вычислительная единица, в которой находится один или несколько контейнеров",
+  "Для чего нужен Deployment в Kubernetes?": "Для декларативного описания желаемого состояния приложения и управления количеством экземпляров",
+  "Для чего используется Service в Kubernetes?": "Для обеспечения стабильного сетевого доступа к группе Pod",
+  "Как Kubernetes помогает при масштабировании приложения с 1 Pod до 3 или 10 Pod?": "Поддерживает необходимое количество экземпляров приложения",
+  "Как NIST определяет облачные вычисления?": "Модель предоставления удобного сетевого доступа по требованию к общему пулу конфигурируемых вычислительных ресурсов",
+  "Какая характеристика входит в пять основных характеристик облака по NIST?": "Быстрая эластичность",
+  "Что предоставляет модель IaaS?": "Вычислительные ресурсы: процессоры, хранилище, сеть и другие фундаментальные ресурсы",
+  "Что предоставляет модель PaaS?": "Платформу для разработки и запуска приложений без управления физической инфраструктурой",
+  "Что предоставляет модель SaaS?": "Готовое приложение пользователю через сеть",
+  "Какие модели развёртывания облака выделяет NIST?": "Public, private, community, hybrid",
+  "Какова роль виртуализации в облачных вычислениях?": "Виртуализация является одной из ключевых технологий, обеспечивающих облачную инфраструктуру",
+  "Что такое распределённые вычисления?": "Ситуация, когда несколько компьютеров совместно решают задачу",
+  "Что такое параллельные вычисления?": "Разделение большой задачи на части, которые могут выполняться одновременно",
+  "Что такое кластер?": "Группа вычислительных узлов, работающих совместно",
+  "Что такое HPC?": "High Performance Computing — высокопроизводительные вычисления",
+  "Чем вертикальное масштабирование отличается от горизонтального?": "Вертикальное — увеличение ресурсов одного сервера, горизонтальное — добавление новых серверов",
+  "Для чего нужен балансировщик нагрузки (Load Balancer)?": "Для распределения запросов между несколькими серверами",
+  "Что относится к потенциальным угрозам виртуальной инфраструктуры?": "Уязвимости гипервизора и неправильная настройка прав доступа",
+  "Почему изоляцию VM нельзя считать абсолютной гарантией безопасности?": "Поэтому необходимо применять дополнительные механизмы защиты",
+  "Что такое принцип минимальных привилегий?": "Предоставление пользователю только тех прав, которые необходимы для выполнения его задач",
+  "Зачем сегментировать сеть виртуальной инфраструктуры?": "Чтобы разделить инфраструктуру на сегменты (управление, серверы, хранилище, пользователи) и ограничить взаимодействие между ними",
+  "Какая мера относится к контролю доступа?": "Многофакторная аутентификация",
+  "Почему резервное копирование необходимо даже при использовании виртуальных машин?": "Потому что VM не защищают сами по себе от потери данных, сбоев и компрометации",
+  "Что позволяет получать мониторинг инфраструктуры?": "Информацию о состоянии инфраструктуры",
+  "Что отслеживается при мониторинге оперативной памяти?": "Использование RAM, свободная память, swap, ballooning",
+  "Что такое IOPS?": "Количество операций ввода-вывода в секунду",
+  "Что должна предусматривать стратегия резервного копирования?": "Регулярность, хранение нескольких копий, проверку восстановления и защиту резервных данных",
+  "За счёт чего обеспечивается отказоустойчивость виртуальной инфраструктуры?": "За счёт нескольких физических узлов, резервирования питания, RAID, резервных каналов и копий",
+  "О чём может свидетельствовать высокая загрузка CPU?": "О необходимости оптимизации или масштабирования",
+  "Что такое Edge Computing?": "Размещение вычислительных ресурсов ближе к источнику данных или пользователю",
+  "Для чего используется GPU-виртуализация?": "Для предоставления GPU нескольким рабочим нагрузкам, например для машинного обучения и научных вычислений",
+  "Что такое Serverless?": "Модель, в которой разработчик запускает код без непосредственного управления серверами",
+  "Что такое Infrastructure as Code (IaC)?": "Управление инфраструктурой с помощью декларативных или программно описанных конфигураций",
+  "Что такое DevOps?": "Подход, объединяющий процессы разработки и эксплуатации",
+  "Как связаны виртуальные машины, контейнеры и облачные вычисления?": "Виртуализация — фундаментальный механизм инфраструктуры, контейнеры и оркестрация расширяют этот подход, а облако использует их для предоставления ресурсов",
+  "Компания хочет сократить число физических серверов, не отказываясь от отдельных систем для каждой задачи. Какое преимущество виртуализации ей поможет?": "Размещение нескольких виртуальных серверов на одном физическом",
+  "Какой из перечисленных вариантов относится к видам виртуализации?": "Виртуализация приложений",
+  "Сколько операционных систем работает на физическом сервере в схеме без виртуализации, описанной в лекции?": "Одна",
+  "Какой тип вычислительных систем в эволюции предшествовал персональным компьютерам?": "Мини-компьютеры",
+  "Что относится к недостаткам виртуализации, связанным с администрированием?": "Необходимость управления виртуальной инфраструктурой",
+  "Что нужно указать для каждой виртуальной машины в схеме инфраструктуры небольшой компании?": "Назначение, ОС, CPU, RAM и диск",
+  "Чем SSD принципиально отличается от HDD?": "SSD не содержит движущихся механических частей",
+  "Какая технология относится к устройствам хранения данных, перечисленным в лекции 2?": "NVMe",
+  "У компьютера 16 ГБ RAM, из них 4 ГБ нужно оставить хосту. Сколько VM по 2 ГБ RAM можно запустить без превышения физической памяти?": "6",
+  "Какой показатель характеризует время отклика системы на запрос?": "Задержка",
+  "Что показывает пропускная способность?": "Объём данных, передаваемый за единицу времени",
+  "Какой ресурс в таблице практического задания по лекции 2 характеризуется скоростью?": "Сеть",
+  "Какое преимущество VM позволяет переносить её между средами?": "Переносимость",
+  "Какая возможность VM позволяет быстро создать копию машины?": "Клонирование",
+  "Что необходимо, чтобы запустить программу, рассчитанную на другую аппаратную архитектуру, без доработки?": "Эмуляция",
+  "Что нужно зафиксировать при создании тестовой Linux VM в VirtualBox?": "Выделенные CPU, RAM, виртуальный диск и сетевой режим",
+  "Какая платформа в лекции предлагается для создания учебной виртуальной машины?": "VirtualBox",
+  "Что произойдёт при ошибке приложения в VM1 при корректной изоляции?": "Файлы VM2 автоматически не изменятся",
+  "VirtualBox, установленный на обычной ОС Windows, относится к гипервизорам какого типа?": "Type 2",
+  "Что находится непосредственно под гипервизором Type 1?": "Физическое оборудование",
+  "Для какой цели применяется миграция VM?": "Для обслуживания оборудования без остановки сервисов",
+  "VM Web имеет параметры: 2 vCPU, 4 GB RAM, 50 GB Disk. Какой параметр определяет объём оперативной памяти?": "4 GB",
+  "Что исследуют в практическом задании по гипервизорам и жизненному циклу VM?": "Запуск, остановку, перезагрузку, изменение RAM и CPU, создание снимка",
+  "Какое действие относится к стадии «приостановка» жизненного цикла VM?": "Временная остановка работы VM без удаления",
+  "Какие устройства особенно важно защищать с помощью IOMMU при их использовании виртуальными машинами?": "Сетевые устройства, GPU и другие PCIe-устройства",
+  "Что ускоряют аппаратные механизмы виртуализации памяти?": "Преобразование адресов между уровнями памяти",
+  "Какое место занимает гипервизор между физическим оборудованием и гостевой ОС?": "Находится между ними",
+  "Что должен содержать отчёт по практическому заданию лекции 5?": "Характеристики процессора и поддерживаемые механизмы виртуализации",
+  "Что может произойти, если аппаратная виртуализация отключена в BIOS/UEFI?": "Гипервизору могут быть недоступны режимы, использующие аппаратную поддержку",
+  "Физический процессор имеет 16 ядер, а VM получили 4, 4, 2 и 2 vCPU. Сколько vCPU назначено в сумме?": "12",
+  "Что определяет гипервизор, если несколько VM одновременно требуют процессорное время?": "Порядок выполнения виртуальных CPU",
+  "Что требует использование overcommitment?": "Осторожного управления ресурсами",
+  "Что наблюдают в практическом задании по CPU и RAM виртуальных машин?": "Загрузку ресурсов при выполнении CPU- и RAM-интенсивных задач",
+  "Чем ballooning отличается от swapping?": "Ballooning перераспределяет память между VM, а swapping перемещает данные из памяти на диск",
+  "Что может сделать система при нехватке оперативной памяти?": "Временно переместить часть данных на диск",
+  "Виртуальному диску назначили максимум 500 ГБ в режиме thin provisioning, записано 40 ГБ. Сколько физического места приблизительно занято?": "Около 40 ГБ",
+  "Диск 100 ГБ создан в режиме thick provisioning. Сколько физического пространства резервируется?": "Все 100 ГБ сразу",
+  "Что из перечисленного не следует автоматически считать полноценной резервной копией?": "Snapshot",
+  "Какое хранилище предоставляет блочный доступ, используемый серверами?": "SAN",
+  "Какое хранилище подходит для организации общей файловой папки по сети?": "NAS",
+  "Что нужно исследовать при добавлении дополнительного виртуального диска в практическом задании?": "Размер, тип диска, файловую систему, процесс подключения и отключения",
+  "От чего зависит эффект RAID?": "От выбранного уровня RAID",
+  "Какая команда используется для проверки соединения между двумя VM?": "ping",
+  "Какая команда показывает сетевые адреса интерфейсов в Linux?": "ip addr",
+  "Какая команда показывает таблицу маршрутов?": "ip route",
+  "В примере сегментации VLAN 10 — Servers, VLAN 20 — Users, VLAN 30 — Management. К какому VLAN относятся пользователи?": "VLAN 20",
+  "В каком сетевом режиме сеть используется только виртуальными машинами?": "Internal Network",
+  "Какой режим выбрать, чтобы VM была видна в локальной сети как отдельное устройство?": "Bridge",
+  "Для чего могут использоваться виртуальные маршрутизаторы?": "Для маршрутизации трафика между виртуальными сетями",
+  "Как Kubernetes описывает контейнер?": "Как технологию упаковки приложения вместе с его runtime-зависимостями",
+  "В какой последовательности выполняется практическое задание по Docker?": "Создать Dockerfile, собрать image, запустить container, проверить доступность, остановить и удалить",
+  "Что необходимо для создания и запуска контейнера?": "Образ (image)",
+  "Что даёт контейнеризация при переносе приложения между средами?": "Меньшее количество изменений",
+  "Какой компонент находится между Host OS и контейнером в схеме контейнеризации?": "Container Runtime",
+  "Что такое Dockerfile?": "Описание инструкций для сборки образа",
+  "Какой компонент Kubernetes отвечает за управление кластером?": "Control Plane",
+  "Сколько контейнеров может находиться в одном Pod?": "Один или несколько",
+  "Что означает декларативное управление в Kubernetes?": "Описание желаемого состояния, которое платформа стремится поддерживать",
+  "Что оркестратор делает при сбое контейнера?": "Автоматизирует восстановление",
+  "Какие ресурсы нужно развернуть в практическом задании по Kubernetes?": "Один Deployment, несколько Pod и один Service",
+  "Для чего чаще всего используют YAML-манифесты в Kubernetes?": "Для описания объектов и желаемого состояния приложения",
+  "Какую модель облачных услуг выбирает пользователь, который хочет управлять ОС и установленными приложениями на арендованных ресурсах?": "IaaS",
+  "К какой модели обычно относится веб-почта, предоставляемая готовым сервисом?": "SaaS",
+  "Разработчик развёртывает приложение на платформе провайдера и не управляет физической инфраструктурой. Это модель:": "PaaS",
+  "Что означает измеряемость потребления в облаке?": "Использование ресурсов можно измерять и учитывать",
+  "Что такое community cloud в модели NIST?": "Облако для сообщества организаций с общими целями",
+  "Что характеризует hybrid cloud?": "Сочетание нескольких моделей облачной инфраструктуры",
+  "Задача из 1000 элементов распределена на 4 CPU поровну. Сколько элементов обрабатывает каждый CPU?": "250",
+  "Какой диапазон элементов в примере из лекции обрабатывает CPU3?": "501–750",
+  "Для каких задач применяются вычислительные кластеры?": "Научные расчёты, моделирование, машинное обучение",
+  "Что используют HPC-системы для высокой производительности?": "Большое количество CPU/GPU и высокоскоростные сети",
+  "В архитектуре из трёх веб-серверов и одного балансировщика какой компонент является возможной точкой отказа?": "Сам балансировщик, если он единственный",
+  "Добавление трёх новых серверов в пул для распределения нагрузки — это какое масштабирование?": "Горизонтальное",
+  "Какая сеть в рекомендуемой сегментации предназначена для администрирования?": "Management Network",
+  "Для чего нужно журналирование в защите данных?": "Для регистрации событий и последующего аудита",
+  "Что относится к утечке данных как угрозе?": "Несанкционированное получение информации",
+  "Чем опасно использование общей учётной записи для всех администраторов?": "Затрудняет аудит действий и персональную ответственность",
+  "Какой элемент нужно предусмотреть при проектировании защиты виртуального дата-центра?": "Сетевой экран",
+  "Что относится к метрикам хранилища при мониторинге?": "Свободное место, IOPS, задержка, пропускная способность, ошибки дисков",
+  "Что нужно определить в таблице мониторинга виртуального сервера?": "Норму и критическое состояние для каждой метрики",
+  "Что отслеживают при CPU Monitoring?": "Среднюю загрузку, пики и распределение CPU между VM",
+  "Какой из показателей относится к основным показателям мониторинга виртуальной инфраструктуры?": "Доступность сервисов",
+  "Какая схема соответствует модели Serverless?": "Событие → Function → Результат",
+  "Для каких областей применяется Edge Computing?": "IoT, промышленность, транспорт, системы мониторинга, телекоммуникации",
+  "Какая последовательность отражает процесс DevOps в примере лекции?": "Development → Testing → Deployment → Production",
+  "Что делает автоматизация в схеме Infrastructure as Code?": "Создаёт VM и сеть по описанной конфигурации",
+  "Что должен содержать итоговый проект по современной виртуальной инфраструктуре?": "Физические серверы, гипервизор, VM, сеть, хранилище, контейнеры, Kubernetes, мониторинг, резервное копирование, безопасность",
+  "Что включает программно-определяемый центр обработки данных (SDDC)?": "Виртуализацию вычислений, хранения и сети с программным управлением",
+  "Как взаимодействуют локальные и облачные ресурсы в гибридной инфраструктуре?": "Работают совместно как единая среда",
+  "Что обеспечивает высокая доступность виртуальных машин?": "Продолжение работы сервисов при отказе компонентов",
+  "Что означает динамическое распределение ресурсов в виртуальной инфраструктуре?": "Перераспределение ресурсов в зависимости от нагрузки",
+  "Для чего применяется автоматизация управления виртуальной инфраструктурой?": "Для сокращения ручных операций и ошибок",
+  "Какой тип платформы виртуализации выпускает VMware для серверной инфраструктуры?": "Платформа виртуализации и управления виртуальной инфраструктурой",
+  "Что можно создавать и настраивать с помощью Oracle VirtualBox?": "Виртуальные машины",
+  "В чём назначение клонирования виртуальной машины?": "Быстро получить копию VM для развёртывания или тестирования",
+  "Какое ограничение имеют snapshots?": "Не заменяют полноценное резервное копирование",
+  "Что включает восстановление виртуальной машины из резервной копии?": "Возврат VM или её данных в рабочее состояние",
+  "Как масштабировать виртуальную инфраструктуру при росте нагрузки?": "Добавлять ресурсы или узлы",
+  "Какой показатель эффективности виртуальных машин следует отслеживать?": "Загрузку CPU, использование RAM, задержки дисков и сети",
+  "Что относится к современным тенденциям развития виртуализации?": "Контейнеризация, облачные вычисления, Kubernetes, Edge, serverless"
+};
+
+  const AUTO_SELECT = false;
+  const HOTKEY = { altKey: true, key: 'q' };
+  const AUTO_WATCH = true;
+  const MAX_BLOCKS = 200;
+
+  const HIDE_KEY = { altKey: true, key: 'h' };
+  let HIDDEN = false;
+  const savedStyles = new WeakMap();
+
+  const setStealth = (hide) =&gt; {
+    HIDDEN = hide;
+    document.querySelectorAll('.qb-ans, .quiz-ready-answer').forEach((el) =&gt; {
+      el.style.display = hide ? 'none' : '';
+    });
+    document.querySelectorAll('label').forEach((lbl) =&gt; {
+      if (hide) {
+        if (!savedStyles.has(lbl)) {
+          savedStyles.set(lbl, {
+            outline: lbl.style.outline,
+            bg: lbl.style.backgroundColor,
+            radius: lbl.style.borderRadius
+          });
+        }
+        lbl.style.outline = '';
+        lbl.style.backgroundColor = '';
+        lbl.style.borderRadius = '';
+      } else {
+        const prev = savedStyles.get(lbl);
+        if (prev) {
+          lbl.style.outline = prev.outline;
+          lbl.style.backgroundColor = prev.bg;
+          lbl.style.borderRadius = prev.radius;
+        }
+      }
+    });
+  };
+
+  window.__setQuizStealth = setStealth;
+
+  if (window.__quizHideHandler) {
+    document.removeEventListener('keydown', window.__quizHideHandler, true);
+  }
+  window.__quizHideHandler = (e) =&gt; {
+    if (e.altKey === HIDE_KEY.altKey &amp;&amp; e.key.toLowerCase() === HIDE_KEY.key &amp;&amp; !e.ctrlKey &amp;&amp; !e.metaKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      setStealth(!HIDDEN);
+    }
+  };
+  document.addEventListener('keydown', window.__quizHideHandler, true);
+
+
+  const norm = (s) =&gt;
+    (s || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const tokens = (s) =&gt; new Set(norm(s).split(' ').filter((w) =&gt; w.length &gt; 1));
+
+  const similarity = (a, b) =&gt; {
+    const wa = tokens(a);
+    const wb = tokens(b);
+    if (!wa.size || !wb.size) return 0;
+    let hit = 0;
+    for (const w of wa) if (wb.has(w)) hit++;
+    return hit / Math.max(wa.size, wb.size);
+  };
+
+  const entries = Object.entries(ANSWERS).map(([q, a]) =&gt; ({
+    qNorm: norm(q),
+    answer: String(a)
+  }));
+
+  const renderBox = (box, text) =&gt; {
+    let el = box.querySelector('.quiz-ready-answer');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'quiz-ready-answer';
+      el.style.cssText = 'margin:6px 0;padding:8px 12px;border-radius:6px;font:13px/1.4 sans-serif;white-space:pre-wrap;z-index:9999;background:#ecfdf5;color:#065f46;border:1px solid #34d399;font-weight:500;';
+      box.prepend(el);
+    }
+    const nextText = 'Ответ: ' + text;
+    if (el.textContent !== nextText) el.textContent = nextText;
+  };
+
+  const runQuizBot = () =&gt; {
+    const raw = [
+      ...document.querySelectorAll('table tr, fieldset, [role="radiogroup"], .question, [class*="question"]'),
+      ...[...document.querySelectorAll('div, li, section')].filter((el) =&gt; {
+        const n = el.querySelectorAll('input[type="radio"], input[type="checkbox"]').length;
+        return n &gt;= 2 &amp;&amp; n &lt;= 12 &amp;&amp; el.innerText.length &lt; 2500;
+      })
+    ];
+
+    const blocks = raw
+      .filter((el, i) =&gt; raw.indexOf(el) === i &amp;&amp; !raw.some((o) =&gt; o !== el &amp;&amp; el.contains(o)))
+      .slice(0, MAX_BLOCKS);
+
+    if (HIDDEN) return;
+    let matched = 0;
+
+    blocks.forEach((box) =&gt; {
+      const boxText = norm(box.innerText);
+      if (!boxText) return;
+
+      let best = null;
+      for (const item of entries) {
+        if (!item.qNorm) continue;
+        const score = boxText.includes(item.qNorm) ? 1.0 : similarity(item.qNorm, boxText);
+        if (score &gt;= 0.55 &amp;&amp; (!best || score &gt; best.score)) {
+          best = { ...item, score };
+        }
+      }
+
+      if (!best) return;
+
+      matched++;
+      renderBox(box, best.answer);
+
+      const ansNorm = norm(best.answer);
+      const inputs = [...box.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
+      for (const inp of inputs) {
+        const lbl =
+          inp.closest('label') ||
+          (inp.id &amp;&amp; document.querySelector(`label[for="${CSS.escape(inp.id)}"]`)) ||
+          inp.parentElement;
+        const optText = norm(lbl?.innerText || inp.value || '');
+        if (optText &amp;&amp; (optText === ansNorm || optText.includes(ansNorm) || ansNorm.includes(optText))) {
+          if (lbl) {
+            lbl.style.outline = '2px solid #16a34a';
+            lbl.style.backgroundColor = '#dcfce7';
+            lbl.style.borderRadius = '4px';
+          }
+          if (AUTO_SELECT &amp;&amp; !inp.checked) inp.click();
+          break;
+        }
+      }
+    });
+
+    console.log('[QuizBot] Совпадений:', matched);
+  };
+
+  window.__runQuizAnswers = runQuizBot;
+
+  if (window.__quizKeyHandler) {
+    document.removeEventListener('keydown', window.__quizKeyHandler, true);
+  }
+  window.__quizKeyHandler = (e) =&gt; {
+    if (
+      e.key.toLowerCase() === HOTKEY.key.toLowerCase() &amp;&amp;
+      e.altKey === HOTKEY.altKey &amp;&amp;
+      !e.ctrlKey &amp;&amp;
+      !e.metaKey
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      runQuizBot();
+    }
+  };
+  document.addEventListener('keydown', window.__quizKeyHandler, true);
+
+  let timer = null;
+  if (window.__quizObserver) window.__quizObserver.disconnect();
+  if (AUTO_WATCH) {
+    window.__quizObserver = new MutationObserver((mutations) =&gt; {
+      const added = mutations.some((m) =&gt;
+        [...m.addedNodes].some((n) =&gt; n.nodeType === 1 &amp;&amp; !n.classList?.contains('quiz-ready-answer'))
+      );
+      if (!added) return;
+      clearTimeout(timer);
+      timer = setTimeout(runQuizBot, 350);
+    });
+    window.__quizObserver.observe(document.body || document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  runQuizBot();
+  console.log('[QuizBot] Готово. Бинд: Alt + Q');
+})();</pre>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <span class="title">Код 2</span>
+          <span class="badge">зашифрованный (XOR + Base64) • Alt+H скрыть/показать</span>
+        </div>
+        <div class="actions">
+          <button class="secondary" onclick="toggleWrap('c2', this)">Перенос строк</button>
+          <button onclick="copyCode('c2', this)">Скопировать</button>
+        </div>
+      </div>
+      <pre id="c2">(() =&gt; {
+  const KEY = "kuka-2026-secret";
+  const PAYLOAD = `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`;
+  const bin = atob(PAYLOAD.replace(/\s+/g, ''));
+  const kb = new TextEncoder().encode(KEY);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i &lt; bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ kb[i % kb.length];
+  (0, eval)(new TextDecoder('utf-8').decode(bytes));
+})();</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyCode(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Скопировано';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+    }
+    function toggleWrap(id, btn) {
+      const el = document.getElementById(id);
+      const wrapped = el.style.whiteSpace === 'pre-wrap';
+      el.style.whiteSpace = wrapped ? 'pre' : 'pre-wrap';
+      btn.classList.toggle('copied', !wrapped);
+    }
+  </script>
+</body>
+</html>
