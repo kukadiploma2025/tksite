@@ -1,0 +1,174 @@
+(() => {
+  const KEY = "AQ.Ab8RN6LkuxFhtl0ZMbkw9qo6mXjcRAWltdq5ACe5PrRji_WSsQ";
+  const MODEL = "gemini-3.5-flash-lite";
+  const SHOW_MS = 2000;
+  const MIN_GAP_MS = 1200;
+  const RATE_LIMIT_WAIT_MS = 60000;
+
+  let busy = false;
+  let lastReqAt = 0;
+  let cooldownUntil = 0;
+  let hideTimer = null;
+  let tickTimer = null;
+  const cache = new Map();
+
+  const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+
+  function clearHints() {
+    clearTimeout(hideTimer);
+    clearInterval(tickTimer);
+    hideTimer = null;
+    tickTimer = null;
+    document.querySelectorAll("[data-ai-hint]").forEach((n) => n.remove());
+    document.querySelectorAll("[data-ai-marked]").forEach((el) => {
+      el.style.boxShadow = "";
+      delete el.dataset.aiMarked;
+    });
+  }
+
+  function findQuestionNode(startEl) {
+    let el = startEl;
+    for (let i = 0; i < 6 && el && el !== document.body; i++) {
+      const hasChoices =
+        el.querySelectorAll("label, input[type='radio'], input[type='checkbox'], li").length >= 2;
+      const txt = clean(el.innerText);
+      if (hasChoices && txt.length > 25 && txt.length < 1800 && !el.closest("nav, header, footer")) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function getCardTitleNode(card) {
+    return card.querySelector("h1, h2, h3, h4, [class*='question'], [class*='title'], p") || card;
+  }
+
+  function showHint(card, text, color = "rgba(74,222,128,.75)", durationMs = SHOW_MS) {
+    clearHints();
+    const qEl = getCardTitleNode(card);
+    const tag = document.createElement("span");
+    tag.dataset.aiHint = "1";
+    tag.textContent = ` · ${text}`;
+    tag.style.cssText = `margin-left:8px;font-size:12px;font-weight:500;color:${color};user-select:none;`;
+    qEl.appendChild(tag);
+
+    if (durationMs > 0) {
+      hideTimer = setTimeout(clearHints, durationMs);
+    }
+    return tag;
+  }
+
+  function showWaitHint(card, untilMs, prefix = "ждать") {
+    const tag = showHint(card, "", "rgba(251,191,36,.85)", 0);
+    const renderLeft = () => {
+      const sec = Math.max(1, Math.ceil((untilMs - Date.now()) / 1000));
+      tag.textContent = ` · ${prefix} ${sec}с`;
+      if (Date.now() >= untilMs) clearHints();
+    };
+    renderLeft();
+    tickTimer = setInterval(renderLeft, 250);
+  }
+
+  function parseRetryMs(res, data) {
+    const h = res.headers.get("retry-after");
+    if (h) {
+      const sec = Number(h);
+      if (Number.isFinite(sec) && sec > 0) return sec * 1000;
+    }
+    const msg = String(data?.error?.message || "");
+    const m = msg.match(/(\d+(?:\.\d+)?)\s*s/i);
+    if (m) return Math.ceil(Number(m[1]) * 1000);
+    return RATE_LIMIT_WAIT_MS;
+  }
+
+  function showAnswer(card, ans) {
+    showHint(card, ans, "rgba(74,222,128,.75)", SHOW_MS);
+    const normAns = clean(ans).toLowerCase();
+    card.querySelectorAll("label, li, [role='radio']").forEach((opt) => {
+      const t = clean(opt.innerText).toLowerCase();
+      if (t && t.length > 2 && normAns.includes(t)) {
+        opt.style.boxShadow = "inset 3px 0 0 rgba(74,222,128,.65)";
+        opt.dataset.aiMarked = "1";
+      }
+    });
+  }
+
+  async function solveCard(card) {
+    if (!card) return;
+    const raw = clean(card.innerText);
+    if (raw.length < 15) return;
+
+    if (cache.has(raw)) {
+      showAnswer(card, cache.get(raw));
+      return;
+    }
+
+    const now = Date.now();
+    if (now < cooldownUntil) {
+      showWaitHint(card, cooldownUntil, "лимит 429, ждать");
+      return;
+    }
+
+    if (busy) {
+      showHint(card, "уже идёт запрос...", "rgba(148,163,184,.85)", 1200);
+      return;
+    }
+
+    const gapLeft = MIN_GAP_MS - (now - lastReqAt);
+    if (gapLeft > 0) {
+      showWaitHint(card, now + gapLeft, "пауза");
+      return;
+    }
+
+    busy = true;
+    lastReqAt = Date.now();
+    showHint(card, "думаю...", "rgba(148,163,184,.85)", 0);
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(KEY)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [{ text: `Выбери один правильный вариант. Верни только короткий текст ответа (до 6 слов).\n\n${raw}` }],
+          }],
+          generationConfig: { temperature: 0.1 },
+        }),
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 429) {
+        cooldownUntil = Date.now() + parseRetryMs(res, data);
+        showWaitHint(card, cooldownUntil, "лимит 429, ждать");
+        return;
+      }
+
+      if (!res.ok) {
+        showHint(card, `ошибка ${res.status}`, "rgba(248,113,113,.85)", 2500);
+        return;
+      }
+
+      const ans = clean(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
+      if (ans) {
+        cache.set(raw, ans);
+        showAnswer(card, ans);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.isTrusted || e.button !== 0 || e.detail !== 1) return;
+    const card = findQuestionNode(e.target);
+    if (card) solveCard(card);
+    else clearHints();
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") clearHints();
+  });
+})();
