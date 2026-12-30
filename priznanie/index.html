@@ -49,6 +49,8 @@ input:focus{border-color:#e05a80}
   <nav style="padding:0 0 24px"><button data-l="kz">Қазақша</button><button data-l="ru">Русский</button></nav>
   <div id="step1">
     <h2 id="payTitle"></h2><p id="paySub"></p>
+    <p id="card" style="font-size:23px;letter-spacing:1px;margin:0"></p>
+    <button class="btn" id="copy"></button>
     <a class="btn" id="kaspi" target="_blank" rel="noopener"></a>
     <button class="btn ghost" id="paid"></button>
   </div>
@@ -59,15 +61,16 @@ input:focus{border-color:#e05a80}
 
 <script>
 /* ===== НАСТРОЙКИ ===== */
-const KASPI_URL="";      // ссылка на оплату Kaspi
+const CARD="4400430386921370"; // карта для оплаты
+const KASPI_URL="";      // ссылка на оплату Kaspi (если будет)
 const SUPABASE_URL="";   // https://xxxx.supabase.co
 const SUPABASE_KEY="";   // publishable ключ
 const BASE="/priznanie/";
 const WAIT_SECONDS=15;
 
 const P={
- kz:{title:"Бағасы 1000 ₸",sub:"Төлем жасаған соң төмендегі батырманы бас",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
- ru:{title:"Стоимость 1000 ₸",sub:"После оплаты нажми кнопку ниже",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…",err:"Ошибка, попробуй ещё раз"}
+ kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
+ ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…",err:"Ошибка, попробуй ещё раз"}
 };
 const T={
  kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Сілтеме жасау",done:"Сілтеме көшірілді 💌",copy:"Сілтемені көшіріп ал:",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
@@ -91,16 +94,20 @@ function texts(){
   $("info").textContent="";
   const p=P[lang];
   $("payTitle").textContent=p.title;$("paySub").textContent=p.sub;
-  $("kaspi").textContent=p.kaspi;$("paid").textContent=p.paid;$("wait").textContent=p.wait;
+  $("copy").textContent=p.copyCard;$("card").textContent=CARD.replace(/(.{4})(?!$)/g,"$1 ");$("kaspi").textContent=p.kaspi;$("paid").textContent=p.paid;$("wait").textContent=p.wait;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;texts()});
 if(KASPI_URL)$("kaspi").href=KASPI_URL;else $("kaspi").hidden=true;
 
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(CARD);$("copy").textContent=P[lang].copied}catch{prompt("",CARD)}
+};
+
 /* доступ запоминается в этом браузере */
 let access=false;
 try{access=localStorage.getItem("priznanie")==="1"}catch{}
-$("pay").hidden=!KASPI_URL||access||!!name||!!id;
+$("pay").hidden=!(CARD||KASPI_URL)||access||!!name||!!id;
 $("paid").onclick=()=>{
   $("step1").hidden=true;$("step2").hidden=false;
   setTimeout(()=>{$("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}},WAIT_SECONDS*1000);
