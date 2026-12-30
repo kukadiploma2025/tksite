@@ -70,7 +70,7 @@ const KASPI_URL="";      // ссылка на оплату Kaspi (если бу�
 const SUPABASE_URL="https://stvbhaueezavmejrqfyi.supabase.co";   // https://xxxx.supabase.co
 const SUPABASE_KEY="sb_publishable_LCdggV4e6fWxE-784jW2Lg_rhpFFwJ5";   // publishable ключ
 const BASE="/priznanie/";
-const WAIT_SECONDS=30;
+const WAIT_SECONDS=10;
 
 const P={
  kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
@@ -120,13 +120,15 @@ document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
 });
 $("paid").onclick=()=>{
   $("step1").hidden=true;$("step2").hidden=false;
-  const end=Date.now()+WAIT_SECONDS*1000;
-  const tick=()=>{
-    const left=Math.ceil((end-Date.now())/1000);
-    if(left>0){$("sec").textContent=left;setTimeout(tick,250);return}
+  let left=WAIT_SECONDS;
+  $("sec").textContent=left;
+  const timer=setInterval(()=>{
+    if(document.hidden)return; // отсчёт идёт только при открытой вкладке
+    $("sec").textContent=--left;
+    if(left>0)return;
+    clearInterval(timer);
     $("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}
-  };
-  tick();
+  },1000);
 };
 
 async function rpc(fn,body){
