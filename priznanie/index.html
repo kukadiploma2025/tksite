@@ -44,6 +44,7 @@ input:focus{border-color:#e05a80}
   <p id="sub"></p>
   <input id="name" maxlength="20">
   <button class="btn" id="make"></button>
+  <button class="btn" id="back" style="background:none;box-shadow:none;height:40px" hidden></button>
 </main>
 <div id="pay"><div>
   <div id="step0">
@@ -78,14 +79,15 @@ const P={
  ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",enter:"Войти на сайт ♪",wait:"Подожди, открываем доступ…"}
 };
 const T={
- kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Файлды жүктеу",done:"Файл дайын 💌",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
- ru:{title:"Признайся в любви\nна 40 языках",sub:"Напиши имя, и слова превратятся в него",ph:"Имя любимого человека",make:"Скачать файл",done:"Файл готов 💌",own:"Сделать своё",for:n=>n+",\nэто тебе",forSub:"Нажми на сердце и покрути его"}
+ kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Көріп шығу",send:"Файлды жіберу",back:"Есімді өзгерту",done:"Файл дайын 💌",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
+ ru:{title:"Признайся в любви\nна 40 языках",sub:"Напиши имя, и слова превратятся в него",ph:"Имя любимого человека",make:"Посмотреть",send:"Отправить файл",back:"Изменить имя",done:"Файл готов 💌",own:"Сделать своё",for:n=>n+",\nэто тебе",forSub:"Нажми на сердце и покрути его"}
 };
 const W=["Мен сені сүйемін","Я тебя люблю","I love you","Seni sevaman","Мен сени сүйөм","Seni seviyorum","Je t’aime","Te amo","Ti amo","Ich liebe dich","Eu te amo","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Jeg elsker dig","Kocham cię","Miluji tě","Ľúbim ťa","Я тебе кохаю","Я цябе кахаю","Volim te","Обичам те","Te iubesc","Szeretlek","Σ’ αγαπώ","Minä rakastan sinua","Ma armastan sind","Es tevi mīlu","Aš tave myliu","Te dua","Səni sevirəm","Ես քեզ սիրում եմ","მე შენ მიყვარხარ","أحبك","دوستت دارم","我爱你","愛してる","사랑해","ฉันรักคุณ","Nakupenda"];
 
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-const name=(BAKED||q.get("n")||"").trim().slice(0,20);
+let preview=false;
+let name=(BAKED||q.get("n")||"").trim().slice(0,20);
 let lang=q.get("l")==="ru"?"ru":"kz";
 
 function texts(){
@@ -94,7 +96,8 @@ function texts(){
   $("title").textContent=name?t.for(name):t.title;
   $("sub").textContent=name?t.forSub:t.sub;
   $("name").placeholder=t.ph;
-  $("make").textContent=name?t.own:t.make;
+  $("make").textContent=preview?t.send:name?t.own:t.make;
+  $("back").textContent=t.back;$("back").hidden=!preview;$("name").hidden=!!name;
   $("info").textContent="";
   const p=P[lang];
   $("payTitle").textContent=p.title;$("paySub").textContent=p.sub;
@@ -145,10 +148,14 @@ function buildFile(v){
     .replace('const BAKED="";',()=>"const BAKED="+baked+";")
     .replace('<h1 id="title"></h1>',()=>'<h1 id="title">'+safe+' ❤</h1>');
 }
+$("back").onclick=()=>{name="";preview=false;texts()};
 $("make").onclick=async()=>{
-  if(name){location.href=SITE;return}
+  if(name&&!preview){location.href=SITE;return}
   const v=$("name").value.trim();
   if(!v){$("name").focus();return}
+  if(!preview){ // сначала показываем, как будет выглядеть сайт в файле
+    name=v;preview=true;texts();$("song").play().catch(()=>{});return;
+  }
   const file=new File([buildFile(v)],"priznanie.html",{type:"text/html"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}
