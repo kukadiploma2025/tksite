@@ -45,16 +45,20 @@ input:focus{border-color:#e05a80}
   <input id="name" maxlength="20">
   <button class="btn" id="make"></button>
 </main>
-<div id="pay" hidden><div>
-  <nav style="padding:0 0 24px"><button data-l="kz">Қазақша</button><button data-l="ru">Русский</button></nav>
-  <div id="step1">
+<div id="pay"><div>
+  <div id="step0">
+    <h2>Тілді таңдаңыз<br>Выберите язык</h2>
+    <button class="btn" data-pick="kz">Қазақша</button>
+    <button class="btn" data-pick="ru">Русский</button>
+  </div>
+  <div id="step1" hidden>
     <h2 id="payTitle"></h2><p id="paySub"></p>
     <p id="card" style="font-size:23px;letter-spacing:1px;margin:0"></p>
     <button class="btn" id="copy"></button>
     <a class="btn" id="kaspi" target="_blank" rel="noopener"></a>
     <button class="btn ghost" id="paid"></button>
   </div>
-  <div id="step2" hidden><div class="spin"></div><p id="wait"></p></div>
+  <div id="step2" hidden><div class="spin"></div><p id="wait"></p><p id="sec" style="font-size:28px"></p></div>
 </div></div>
 <!-- Для музыки положите файл song.mp3 рядом с этой страницей -->
 <audio id="song" src="song.mp3" loop preload="none"></audio>
@@ -66,7 +70,7 @@ const KASPI_URL="";      // ссылка на оплату Kaspi (если бу�
 const SUPABASE_URL="https://stvbhaueezavmejrqfyi.supabase.co";   // https://xxxx.supabase.co
 const SUPABASE_KEY="sb_publishable_LCdggV4e6fWxE-784jW2Lg_rhpFFwJ5";   // publishable ключ
 const BASE="/priznanie/";
-const WAIT_SECONDS=15;
+const WAIT_SECONDS=30;
 
 const P={
  kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
@@ -107,10 +111,22 @@ $("copy").onclick=async()=>{
 /* доступ запоминается в этом браузере */
 let access=false;
 try{access=localStorage.getItem("priznanie")==="1"}catch{}
-$("pay").hidden=!(CARD||KASPI_URL)||access||!!name||!!id;
+/* сначала выбор языка, потом оплата (получателю ссылки платить не нужно) */
+document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.pick;texts();$("step0").hidden=true;
+  if(!(CARD||KASPI_URL)||access||name||id)$("pay").hidden=true;
+  else $("step1").hidden=false;
+  $("song").play().catch(()=>{});
+});
 $("paid").onclick=()=>{
   $("step1").hidden=true;$("step2").hidden=false;
-  setTimeout(()=>{$("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}},WAIT_SECONDS*1000);
+  const end=Date.now()+WAIT_SECONDS*1000;
+  const tick=()=>{
+    const left=Math.ceil((end-Date.now())/1000);
+    if(left>0){$("sec").textContent=left;setTimeout(tick,250);return}
+    $("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}
+  };
+  tick();
 };
 
 async function rpc(fn,body){
