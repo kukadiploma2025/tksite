@@ -26,7 +26,7 @@ input::placeholder{color:#e59ab3}
 input:focus{border-color:#e05a80}
 .btn{width:100%;height:57px;border:0;border-radius:18px;background:#c63259;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;box-shadow:0 8px 34px #c6325966;cursor:pointer}
 @media (max-height:640px){p{margin:4px 0 8px}input{height:48px;margin-bottom:10px;font-size:22px}.btn{height:48px}}
-#pay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:#1c0210f2;text-align:center}
+#pay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#5a0d2c,#1c0210 70%);text-align:center}
 #pay>div{width:100%;max-width:360px}
 #pay h2{font:italic 600 34px 'Cormorant Garamond',Georgia,serif;margin-bottom:6px}
 #pay .btn{display:block;line-height:57px;text-decoration:none;margin-top:14px}
@@ -58,10 +58,10 @@ input:focus{border-color:#e05a80}
     <a class="btn" id="kaspi" target="_blank" rel="noopener"></a>
     <button class="btn ghost" id="paid"></button>
   </div>
-  <div id="step2" hidden><div class="spin"></div><p id="wait"></p><p id="sec" style="font-size:28px"></p></div>
+  <div id="step2" hidden><div class="spin"></div><p id="wait"></p><p id="sec" style="font-size:28px"></p><button class="btn" id="enter" hidden></button></div>
 </div></div>
 <!-- Для музыки положите файл song.mp3 рядом с этой страницей -->
-<audio id="song" src="song.mp3" loop preload="none"></audio>
+<audio id="song" src="https://kukandrio.kz/priznanie/song.mp3" loop preload="none"></audio>
 
 <script>
 /* ===== НАСТРОЙКИ ===== */
@@ -74,8 +74,8 @@ const SOURCE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 const WAIT_SECONDS=10;
 
 const P={
- kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…"},
- ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…"}
+ kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",enter:"Сайтқа кіру ♪",wait:"Күте тұр, қолжетімділік ашылуда…"},
+ ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",enter:"Войти на сайт ♪",wait:"Подожди, открываем доступ…"}
 };
 const T={
  kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Файлды жүктеу",done:"Файл дайын 💌",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
@@ -98,7 +98,7 @@ function texts(){
   $("info").textContent="";
   const p=P[lang];
   $("payTitle").textContent=p.title;$("paySub").textContent=p.sub;
-  $("copy").textContent=p.copyCard;$("card").textContent=CARD.replace(/(.{4})(?!$)/g,"$1 ");$("kaspi").textContent=p.kaspi;$("paid").textContent=p.paid;$("wait").textContent=p.wait;
+  $("copy").textContent=p.copyCard;$("card").textContent=CARD.replace(/(.{4})(?!$)/g,"$1 ");$("kaspi").textContent=p.kaspi;$("paid").textContent=p.paid;$("wait").textContent=p.wait;$("enter").textContent=p.enter;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;texts()});
@@ -116,8 +116,12 @@ document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
   lang=b.dataset.pick;texts();$("step0").hidden=true;
   if(!(CARD||KASPI_URL)||access||name)$("pay").hidden=true;
   else $("step1").hidden=false;
-  $("song").play().catch(()=>{});
+  if($("pay").hidden)$("song").play().catch(()=>{});
 });
+$("enter").onclick=()=>{
+  $("pay").hidden=true;$("song").play().catch(()=>{});
+  try{localStorage.setItem("priznanie","1")}catch{}
+};
 $("paid").onclick=()=>{
   $("step1").hidden=true;$("step2").hidden=false;
   let left=WAIT_SECONDS;
@@ -127,7 +131,8 @@ $("paid").onclick=()=>{
     $("sec").textContent=--left;
     if(left>0)return;
     clearInterval(timer);
-    $("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}
+    document.querySelector(".spin").hidden=$("wait").hidden=$("sec").hidden=true;
+    $("enter").hidden=false;
   },1000);
 };
 
