@@ -20,6 +20,10 @@
     .primary{background:var(--accent);color:#081126}.secondary{border:1px solid var(--line);color:var(--text)}
     footer{margin-top:28px;color:#64718c;font-size:12px;letter-spacing:.12em}
   </style>
+  <script>
+    const m=location.pathname.match(/^\/priznanie\/(\d+)\/?$/);
+    if(m)location.replace("/priznanie/?id="+m[1]);
+  </script>
 </head>
 <body>
   <main>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0416">
+<title>Махаббатыңды 40 тілде білдір</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#1c0210}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;color:#fff;font-family:-apple-system,system-ui,sans-serif;
+ background:radial-gradient(ellipse 90% 55% at 50% 28%,#9c2650 0%,#5a0d2c 45%,#230312 100%)}
+nav{display:flex;justify-content:center;gap:36px;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:#f3bccd;font:17px/1 -apple-system,system-ui,sans-serif;padding:0 0 10px;cursor:pointer}
+nav button.on{color:#fff;border-color:#fff}
+#stage{flex:1;min-height:0;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#info{position:absolute;bottom:0;width:100%;text-align:center;font-size:15px;color:#ffd3df;pointer-events:none}
+main{width:100%;max-width:460px;margin:0 auto;text-align:center;padding:8px 20px calc(20px + env(safe-area-inset-bottom))}
+h1,input{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic}
+h1{font-size:clamp(28px,8.6vw,40px);font-weight:600;line-height:1.1;white-space:pre-line}
+p{color:#f8d3de;font-size:16px;margin:10px 0 18px}
+input{width:100%;height:60px;border-radius:18px;border:1.5px solid #8a3a58;background:#24041466;color:#fff;font-size:27px;text-align:center;outline:0;margin-bottom:28px}
+input::placeholder{color:#e59ab3}
+input:focus{border-color:#e05a80}
+.btn{width:100%;height:57px;border:0;border-radius:18px;background:#c63259;color:#fff;font:600 17px -apple-system,system-ui,sans-serif;box-shadow:0 8px 34px #c6325966;cursor:pointer}
+@media (max-height:640px){p{margin:4px 0 8px}input{height:48px;margin-bottom:10px;font-size:22px}.btn{height:48px}}
+#pay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:#1c0210f2;text-align:center}
+#pay>div{width:100%;max-width:360px}
+#pay h2{font:italic 600 34px 'Cormorant Garamond',Georgia,serif;margin-bottom:6px}
+#pay .btn{display:block;line-height:57px;text-decoration:none;margin-top:14px}
+#pay .ghost{background:none;border:1.5px solid #8a3a58;box-shadow:none}
+.spin{width:46px;height:46px;margin:18px auto;border-radius:50%;border:4px solid #ffffff22;border-top-color:#ff4470;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><button data-l="kz">Қазақша</button><button data-l="ru">Русский</button></nav>
+<div id="stage"><canvas id="c"></canvas><div id="info"></div></div>
+<main>
+  <h1 id="title"></h1>
+  <p id="sub"></p>
+  <input id="name" maxlength="20">
+  <button class="btn" id="make"></button>
+</main>
+<div id="pay" hidden><div>
+  <nav style="padding:0 0 24px"><button data-l="kz">Қазақша</button><button data-l="ru">Русский</button></nav>
+  <div id="step1">
+    <h2 id="payTitle"></h2><p id="paySub"></p>
+    <a class="btn" id="kaspi" target="_blank" rel="noopener"></a>
+    <button class="btn ghost" id="paid"></button>
+  </div>
+  <div id="step2" hidden><div class="spin"></div><p id="wait"></p></div>
+</div></div>
+<!-- Для музыки положите файл song.mp3 рядом с этой страницей -->
+<audio id="song" src="song.mp3" loop preload="none"></audio>
+
+<script>
+/* ===== НАСТРОЙКИ ===== */
+const KASPI_URL="";      // ссылка на оплату Kaspi
+const SUPABASE_URL="";   // https://xxxx.supabase.co
+const SUPABASE_KEY="";   // publishable ключ
+const BASE="/priznanie/";
+const WAIT_SECONDS=15;
+
+const P={
+ kz:{title:"Бағасы 1000 ₸",sub:"Төлем жасаған соң төмендегі батырманы бас",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
+ ru:{title:"Стоимость 1000 ₸",sub:"После оплаты нажми кнопку ниже",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…",err:"Ошибка, попробуй ещё раз"}
+};
+const T={
+ kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Сілтеме жасау",done:"Сілтеме көшірілді 💌",copy:"Сілтемені көшіріп ал:",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
+ ru:{title:"Признайся в любви\nна 40 языках",sub:"Напиши имя, и слова превратятся в него",ph:"Имя любимого человека",make:"Создать ссылку",done:"Ссылка скопирована 💌",copy:"Скопируй ссылку:",own:"Сделать своё",for:n=>n+",\nэто тебе",forSub:"Нажми на сердце и покрути его"}
+};
+const W=["Мен сені сүйемін","Я тебя люблю","I love you","Seni sevaman","Мен сени сүйөм","Seni seviyorum","Je t’aime","Te amo","Ti amo","Ich liebe dich","Eu te amo","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Jeg elsker dig","Kocham cię","Miluji tě","Ľúbim ťa","Я тебе кохаю","Я цябе кахаю","Volim te","Обичам те","Te iubesc","Szeretlek","Σ’ αγαπώ","Minä rakastan sinua","Ma armastan sind","Es tevi mīlu","Aš tave myliu","Te dua","Səni sevirəm","Ես քեզ սիրում եմ","მე შენ მიყვარხარ","أحبك","دوستت دارم","我爱你","愛してる","사랑해","ฉันรักคุณ","Nakupenda"];
+
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+let name=(q.get("n")||"").trim().slice(0,20);
+const id=+q.get("id")||0;
+let lang=q.get("l")==="ru"?"ru":"kz";
+
+function texts(){
+  const t=T[lang];
+  document.documentElement.lang=lang==="kz"?"kk":"ru";
+  $("title").textContent=name?t.for(name):t.title;
+  $("sub").textContent=name?t.forSub:t.sub;
+  $("name").placeholder=t.ph;
+  $("make").textContent=name?t.own:t.make;
+  $("info").textContent="";
+  const p=P[lang];
+  $("payTitle").textContent=p.title;$("paySub").textContent=p.sub;
+  $("kaspi").textContent=p.kaspi;$("paid").textContent=p.paid;$("wait").textContent=p.wait;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;texts()});
+if(KASPI_URL)$("kaspi").href=KASPI_URL;else $("kaspi").hidden=true;
+
+/* доступ запоминается в этом браузере */
+let access=false;
+try{access=localStorage.getItem("priznanie")==="1"}catch{}
+$("pay").hidden=!KASPI_URL||access||!!name||!!id;
+$("paid").onclick=()=>{
+  $("step1").hidden=true;$("step2").hidden=false;
+  setTimeout(()=>{$("pay").hidden=true;try{localStorage.setItem("priznanie","1")}catch{}},WAIT_SECONDS*1000);
+};
+
+async function rpc(fn,body){
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",
+    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+if(name||id)$("name").hidden=true;
+if(id&&SUPABASE_URL)rpc("get_love",{p_id:id}).then(n=>{
+  if(!n)return;
+  name=n;texts();history.replaceState(null,"",BASE+id);
+}).catch(()=>$("info").textContent=P[lang].err);
+
+$("make").onclick=async()=>{
+  if(name){location.href=(id?BASE:location.pathname)+"?l="+lang;return}
+  const v=$("name").value.trim();
+  if(!v){$("name").focus();return}
+  let link;
+  try{
+    if(SUPABASE_URL){
+      link=location.origin+BASE+await rpc("create_love",{p_name:v});
+    }else{
+      const u=new URL(location.href.split("?")[0]);
+      u.searchParams.set("n",v);u.searchParams.set("l",lang);link=u.href;
+    }
+  }catch{$("info").textContent=P[lang].err;return}
+  try{await navigator.clipboard.writeText(link);$("info").textContent=T[lang].done+" "+link.replace(/^https?:\/\//,"")}
+  catch{prompt(T[lang].copy,link)}
+};
+
+/* 3D-сердце из слов */
+const c=$("c"),x=c.getContext("2d");
+const COLORS=["#ff2f56","#ff4470","#ff6b8f","#ffa3bb","#fff0f4"];
+let w,h,dpr,sprites=new Map();
+
+function sprite(text,col){
+  const key=text+col;
+  if(!sprites.has(key)){
+    const s=document.createElement("canvas"),g=s.getContext("2d"),F=36;
+    const font=F+"px 'Cormorant Garamond',Georgia,serif";
+    g.font=font;
+    s.width=Math.ceil(g.measureText(text).width)+8;s.height=F*1.5;
+    g.font=font;g.fillStyle=COLORS[col];g.textBaseline="middle";g.fillText(text,4,s.height/2);
+    sprites.set(key,s);
+  }
+  return sprites.get(key);
+}
+
+/* точки внутри сердца: (x²+y²−1)³ − x²y³ ≤ 0 */
+const pts=[];
+while(pts.length<1500){
+  const a=Math.random()*2.6-1.3,b=Math.random()*2.3-1;
+  const f=(a*a+b*b-1)**3-a*a*b*b*b;
+  if(f>0)continue;
+  const depth=.5*Math.sqrt(Math.min(1,-f*2.5));
+  const side=Math.random()<.5?-1:1;
+  const r=Math.random();
+  pts.push({x:a,y:-b+.12,z:side*depth*(.55+.45*Math.random()),
+    w:Math.random()*W.length|0,
+    col:r<.4?0:r<.68?1:r<.84?2:r<.94?3:4,
+    s:r>.94?1.35:.75+Math.random()*.4});
+}
+
+function size(){
+  dpr=Math.min(devicePixelRatio||1,2);
+  w=c.clientWidth;h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;
+}
+new ResizeObserver(size).observe(c);size();
+
+let rot=0,speed=0,drag=null,moved=0,shown=[];
+function draw(time){
+  x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,w,h);
+  if(drag===null){rot+=speed;speed*=.95}
+  const beat=1+.035*Math.max(0,Math.sin(time/190))**3;
+  const S=Math.min(w/2.9,h/2.35)*beat;
+  const ang=rot+.3*Math.sin(time/1800),cos=Math.cos(ang),sin=Math.sin(ang);
+  shown=pts.map(p=>{
+    const X=p.x*cos+p.z*sin,Z=p.z*cos-p.x*sin,f=4/(4-Z);
+    return {X:w/2+X*S*f,Y:h/2+p.y*S*f,Z,f,p};
+  }).sort((a,b)=>a.Z-b.Z);
+  for(const o of shown){
+    const img=sprite(name||W[o.p.w],o.p.col);
+    const k=S/36*.06*o.p.s*o.f;
+    x.globalAlpha=Math.min(1,Math.max(.25,.65+o.Z*.55));
+    x.drawImage(img,o.X-img.width*k/2,o.Y-img.height*k/2,img.width*k,img.height*k);
+  }
+  x.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+document.fonts.load("36px 'Cormorant Garamond'").finally(()=>sprites.clear());
+
+c.onpointerdown=e=>{drag=e.clientX;moved=0;c.setPointerCapture(e.pointerId);$("song").play().catch(()=>{})};
+c.onpointermove=e=>{if(drag===null)return;const d=e.clientX-drag;drag=e.clientX;moved+=Math.abs(d);rot+=d*.01;speed=d*.004};
+c.onpointercancel=()=>drag=null;
+c.onpointerup=e=>{
+  drag=null;
+  if(moved>6)return;
+  const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  let best=null,min=30;
+  for(const o of shown){const d=Math.hypot(o.X-px,o.Y-py)-o.Z*12;if(d<min){min=d;best=o}}
+  if(best)$("info").textContent=name?name+" ❤":W[best.p.w];
+};
+texts();
+</script>
+</body>
+</html>
