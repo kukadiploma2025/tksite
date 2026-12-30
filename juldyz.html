@@ -43,6 +43,8 @@ input:focus{border-color:#f0b455}
   <h1 id="title"></h1>
   <p id="sub"></p>
   <input id="name" maxlength="20">
+  <input id="msg" maxlength="80" style="font-size:19px;height:48px;margin:-18px 0 16px">
+  <button class="btn" id="ask" style="margin-bottom:10px" hidden></button>
   <button class="btn" id="make"></button>
   <button class="btn" id="back" style="background:none;box-shadow:none;height:40px" hidden></button>
 </main>
@@ -61,6 +63,11 @@ input:focus{border-color:#f0b455}
   </div>
   <div id="step2" hidden><div class="spin"></div><p id="wait"></p><p id="sec" style="font-size:28px"></p><button class="btn" id="enter" hidden></button></div>
 </div></div>
+<div id="q" hidden style="position:fixed;inset:0;z-index:4;background:#050818e6;text-align:center;padding-top:32vh">
+  <h1 id="qText" style="padding:0 20px"></h1>
+  <button class="btn" id="yes" style="width:130px;margin-top:30px"></button>
+  <button class="btn" id="no" style="width:130px;margin:30px 0 0 14px;background:#4a5890;color:#fff;box-shadow:none"></button>
+</div>
 <!-- Для музыки положите файл song.mp3 рядом с этой страницей -->
 <audio id="song" src="https://kukandrio.kz/priznanie/song.mp3" loop preload="none"></audio>
 
@@ -69,7 +76,8 @@ input:focus{border-color:#f0b455}
 const CARD="4400430386921370"; // карта для оплаты
 const KASPI_URL="";      // ссылка на оплату Kaspi (если будет)
 const SITE="https://kukandrio.kz/priznanie/";
-const BAKED=""; // имя, вшитое в скачанный файл
+const BAKED="";
+const BAKEDMSG=""; // имя, вшитое в скачанный файл
 // копия страницы до изменений: из неё собирается файл для отправки
 const SOURCE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 const WAIT_SECONDS=10;
@@ -86,7 +94,7 @@ const W=["Мен сені сүйемін","Я тебя люблю","I love you",
 
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-let preview=false;
+let preview=false,msg=BAKEDMSG;
 let name=(BAKED||q.get("n")||"").trim().slice(0,20);
 let lang=q.get("l")==="ru"?"ru":"kz";
 
@@ -94,9 +102,14 @@ function texts(){
   const t=T[lang];
   document.documentElement.lang=lang==="kz"?"kk":"ru";
   $("title").textContent=name?t.for(name):t.title;
-  $("sub").textContent=name?t.forSub:t.sub;
+  $("sub").textContent=name?(msg||t.forSub):t.sub;
   $("name").placeholder=t.ph;
+  const E=lang==="kz"?["Тілегің (міндетті емес)","Сұрағым бар 💌","Мені сүйесің бе?","Иә ❤","Жоқ","Мен де сені сүйемін! 🎉"]
+                     :["Твоё послание (по желанию)","У меня есть вопрос 💌","Ты меня любишь?","Да ❤","Нет","Я тоже тебя люблю! 🎉"];
+  $("msg").placeholder=E[0];$("msg").hidden=!!name;$("ask").textContent=E[1];$("ask").hidden=!name;
+  $("qText").textContent=E[2];$("yes").textContent=E[3];$("no").textContent=E[4];$("yes").dataset.done=E[5];
   $("make").textContent=preview?t.send:name?t.own:t.make;
+  $("make").hidden=preview; // кнопку отправки файла убрали
   $("back").textContent=t.back;$("back").hidden=!preview;$("name").hidden=!!name;
   $("info").textContent="";
   const p=P[lang];
@@ -146,15 +159,34 @@ function buildFile(v){
   const baked=JSON.stringify(v).replace(/</g,"\\u003c");
   return SOURCE
     .replace('const BAKED="";',()=>"const BAKED="+baked+";")
+    .replace('const BAKEDMSG="";',()=>"const BAKEDMSG="+JSON.stringify(msg).replace(/</g,"\\u003c")+";")
     .replace('<h1 id="title"></h1>',()=>'<h1 id="title">'+safe+' ❤</h1>');
 }
-$("back").onclick=()=>{name="";preview=false;texts()};
+$("back").onclick=()=>{name="";msg="";preview=false;texts()};
+$("ask").onclick=()=>{$("q").hidden=false;$("yes").hidden=$("no").hidden=false;$("no").style.position="";texts();$("song").play().catch(()=>{})};
+const run=e=>{e.preventDefault();const b=$("no");b.style.position="fixed";b.style.margin=0;
+  b.style.left=Math.random()*(innerWidth-140)+"px";b.style.top=60+Math.random()*(innerHeight-140)+"px"};
+$("no").onpointerdown=$("no").onpointerenter=run;
+$("yes").onclick=()=>{
+  $("qText").textContent=$("yes").dataset.done;$("yes").hidden=$("no").hidden=true;
+  for(let k=0;k<6;k++)setTimeout(boom,k*350);
+  setTimeout(()=>$("q").hidden=true,3500);
+};
+function boom(){
+  const X=Math.random()*innerWidth,Y=innerHeight*(.1+Math.random()*.7),color=["#ffd27a","#ff6b8f","#8fd3ff"][Math.random()*3|0];
+  for(let i=0;i<30;i++){
+    const d=document.createElement("i"),a=i/30*6.283;
+    d.style.cssText="position:fixed;z-index:9;width:6px;height:6px;border-radius:50%;pointer-events:none;left:"+X+"px;top:"+Y+"px;background:"+color;
+    document.body.appendChild(d);
+    d.animate([{transform:"none",opacity:1},{transform:"translate("+Math.cos(a)*110+"px,"+(Math.sin(a)*110+40)+"px)",opacity:0}],{duration:1100,easing:"ease-out"}).onfinish=()=>d.remove();
+  }
+}
 $("make").onclick=async()=>{
   if(name&&!preview){location.href=SITE;return}
   const v=$("name").value.trim();
   if(!v){$("name").focus();return}
   if(!preview){ // сначала показываем, как будет выглядеть сайт в файле
-    name=v;preview=true;texts();$("song").play().catch(()=>{});return;
+    name=v;msg=$("msg").value.trim();preview=true;texts();$("song").play().catch(()=>{});return;
   }
   const file=new File([buildFile(v)],"priznanie.html",{type:"text/html"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
