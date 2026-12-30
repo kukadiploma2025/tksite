@@ -67,25 +67,25 @@ input:focus{border-color:#e05a80}
 /* ===== НАСТРОЙКИ ===== */
 const CARD="4400430386921370"; // карта для оплаты
 const KASPI_URL="";      // ссылка на оплату Kaspi (если будет)
-const SUPABASE_URL="https://stvbhaueezavmejrqfyi.supabase.co";   // https://xxxx.supabase.co
-const SUPABASE_KEY="sb_publishable_LCdggV4e6fWxE-784jW2Lg_rhpFFwJ5";   // publishable ключ
-const BASE="/priznanie/";
+const SITE="https://kukandrio.kz/priznanie/";
+const BAKED=""; // имя, вшитое в скачанный файл
+// копия страницы до изменений: из неё собирается файл для отправки
+const SOURCE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 const WAIT_SECONDS=10;
 
 const P={
- kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…",err:"Қате шықты, қайта көр"},
- ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…",err:"Ошибка, попробуй ещё раз"}
+ kz:{title:"Бағасы 1000 ₸",sub:"Картаға аудар да, «Мен төледім» батырмасын бас",copyCard:"Карта нөмірін көшіру",copied:"Көшірілді ✓",kaspi:"Kaspi арқылы төлеу",paid:"Мен төледім",wait:"Күте тұр, қолжетімділік ашылуда…"},
+ ru:{title:"Стоимость 1000 ₸",sub:"Переведи на карту и нажми «Я оплатил(а)»",copyCard:"Скопировать номер карты",copied:"Скопировано ✓",kaspi:"Оплатить через Kaspi",paid:"Я оплатил(а)",wait:"Подожди, открываем доступ…"}
 };
 const T={
- kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Сілтеме жасау",done:"Сілтеме көшірілді 💌",copy:"Сілтемені көшіріп ал:",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
- ru:{title:"Признайся в любви\nна 40 языках",sub:"Напиши имя, и слова превратятся в него",ph:"Имя любимого человека",make:"Создать ссылку",done:"Ссылка скопирована 💌",copy:"Скопируй ссылку:",own:"Сделать своё",for:n=>n+",\nэто тебе",forSub:"Нажми на сердце и покрути его"}
+ kz:{title:"Махаббатыңды\n40 тілде білдір",sub:"Есімін жаз, сөздер соған айналады",ph:"Ғашығыңның есімі",make:"Файлды жүктеу",done:"Файл дайын 💌",own:"Өзің де жаса",for:n=>n+",\nбұл саған",forSub:"Жүректі бас та, айналдыр"},
+ ru:{title:"Признайся в любви\nна 40 языках",sub:"Напиши имя, и слова превратятся в него",ph:"Имя любимого человека",make:"Скачать файл",done:"Файл готов 💌",own:"Сделать своё",for:n=>n+",\nэто тебе",forSub:"Нажми на сердце и покрути его"}
 };
 const W=["Мен сені сүйемін","Я тебя люблю","I love you","Seni sevaman","Мен сени сүйөм","Seni seviyorum","Je t’aime","Te amo","Ti amo","Ich liebe dich","Eu te amo","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Jeg elsker dig","Kocham cię","Miluji tě","Ľúbim ťa","Я тебе кохаю","Я цябе кахаю","Volim te","Обичам те","Te iubesc","Szeretlek","Σ’ αγαπώ","Minä rakastan sinua","Ma armastan sind","Es tevi mīlu","Aš tave myliu","Te dua","Səni sevirəm","Ես քեզ սիրում եմ","მე შენ მიყვარხარ","أحبك","دوستت دارم","我爱你","愛してる","사랑해","ฉันรักคุณ","Nakupenda"];
 
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-let name=(q.get("n")||"").trim().slice(0,20);
-const id=+q.get("id")||0;
+const name=(BAKED||q.get("n")||"").trim().slice(0,20);
 let lang=q.get("l")==="ru"?"ru":"kz";
 
 function texts(){
@@ -114,7 +114,7 @@ try{access=localStorage.getItem("priznanie")==="1"}catch{}
 /* сначала выбор языка, потом оплата (получателю ссылки платить не нужно) */
 document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
   lang=b.dataset.pick;texts();$("step0").hidden=true;
-  if(!(CARD||KASPI_URL)||access||name||id)$("pay").hidden=true;
+  if(!(CARD||KASPI_URL)||access||name)$("pay").hidden=true;
   else $("step1").hidden=false;
   $("song").play().catch(()=>{});
 });
@@ -131,33 +131,27 @@ $("paid").onclick=()=>{
   },1000);
 };
 
-async function rpc(fn,body){
-  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",
-    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!r.ok)throw new Error(r.status);
-  return r.json();
-}
-if(name||id)$("name").hidden=true;
-if(id&&SUPABASE_URL)rpc("get_love",{p_id:id}).then(n=>{
-  if(!n)return;
-  name=n;texts();history.replaceState(null,"",BASE+id);
-}).catch(()=>$("info").textContent=P[lang].err);
+if(name)$("name").hidden=true;
 
+function buildFile(v){
+  const safe=v.replace(/[&<>"]/g,ch=>"&#"+ch.charCodeAt(0)+";");
+  const baked=JSON.stringify(v).replace(/</g,"\\u003c");
+  return SOURCE
+    .replace('const BAKED="";',()=>"const BAKED="+baked+";")
+    .replace('<h1 id="title"></h1>',()=>'<h1 id="title">'+safe+' ❤</h1>');
+}
 $("make").onclick=async()=>{
-  if(name){location.href=(id?BASE:location.pathname)+"?l="+lang;return}
+  if(name){location.href=SITE;return}
   const v=$("name").value.trim();
   if(!v){$("name").focus();return}
-  let link;
-  try{
-    if(SUPABASE_URL){
-      link=location.origin+BASE+await rpc("create_love",{p_name:v});
-    }else{
-      const u=new URL(location.href.split("?")[0]);
-      u.searchParams.set("n",v);u.searchParams.set("l",lang);link=u.href;
-    }
-  }catch{$("info").textContent=P[lang].err;return}
-  try{await navigator.clipboard.writeText(link);$("info").textContent=T[lang].done+" "+link.replace(/^https?:\/\//,"")}
-  catch{prompt(T[lang].copy,link)}
+  const file=new File([buildFile(v)],"priznanie.html",{type:"text/html"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(file);a.download=file.name;
+  document.body.appendChild(a);a.click();a.remove();
+  $("info").textContent=T[lang].done;
 };
 
 /* 3D-сердце из слов */
